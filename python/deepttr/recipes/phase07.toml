@@ -1,0 +1,45 @@
+phase = 7
+name = "The championship"
+about = """
+Against the two bots and the ends of phases 5 and 6 at once. Within a table an opponent's share of
+the games, a bot's as a network's, follows (1 - w)^2, where w is the share of games the network that
+starts the phase wins against it, measured before the start in 120 games a table. So the network
+meets most the opponents it loses to. The reward keeps the bonus for the own points. The
+phase ends after two million training games, at the first measured snapshot past them.
+"""
+
+[train]
+critic = true
+td = true
+played_baseline = true
+critic_td = true
+critic_brake = true
+bonus = true
+
+# the league's total share of a worker's games at each table, shared out by the places
+[places]
+totals = { 2 = 0.1519, 3 = 0.2221, 4 = 0.2929, 5 = 0.3640 }
+
+[[league]]
+name = "ticket builder"
+player = "heuristic"
+shares = "places"
+
+[[league]]
+name = "card hoarder"
+player = "hoard"
+shares = "places"
+
+[[league]]
+name = "phase 5"
+player = "phase 5"
+shares = "places"
+
+[[league]]
+name = "phase 6"
+player = "phase 6"
+shares = "places"
+
+[end]
+rule = "games"
+games = 2_000_000

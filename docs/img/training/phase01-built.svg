@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-label="Share of starting tickets built">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.grid, .axis { stroke-width: 1; }
+.ref { stroke-width: 1; stroke-dasharray: 4 3; }
+.line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.raw { fill: none; stroke-width: 1.2; opacity: 0.28; }
+.band { opacity: 0.16; }
+.ring { stroke-width: 1.5; }
+.bg { fill: #fcfcfb; stroke: #e1e0d9; }
+.grid { stroke: #e1e0d9; }
+.axis { stroke: #c3c2b7; }
+.pb { fill: #f2f1ec; }
+.ref { stroke: #898781; }
+.t { fill: #0b0b0b; }
+.s { fill: #52514e; }
+.m { fill: #898781; }
+.ring { stroke: #fcfcfb; }
+.kink { stroke: #0b0b0b; }
+.fink { fill: #0b0b0b; }
+.k0 { stroke: #2a78d6; } .f0 { fill: #2a78d6; }
+.k1 { stroke: #eb6834; } .f1 { fill: #eb6834; }
+.k2 { stroke: #1baf7a; } .f2 { fill: #1baf7a; }
+.k3 { stroke: #eda100; } .f3 { fill: #eda100; }
+.k4 { stroke: #e87ba4; } .f4 { fill: #e87ba4; }
+.k5 { stroke: #008300; } .f5 { fill: #008300; }
+.k6 { stroke: #6250d6; } .f6 { fill: #6250d6; }
+.k7 { stroke: #e34948; } .f7 { fill: #e34948; }
+@media (prefers-color-scheme: dark) {
+.bg { fill: #1a1a19; stroke: #2c2c2a; }
+.grid { stroke: #2c2c2a; }
+.axis { stroke: #383835; }
+.pb { fill: #222221; }
+.ref { stroke: #898781; }
+.t { fill: #f0efec; }
+.s { fill: #c3c2b7; }
+.m { fill: #898781; }
+.ring { stroke: #1a1a19; }
+.kink { stroke: #f0efec; }
+.fink { fill: #f0efec; }
+.k0 { stroke: #3987e5; } .f0 { fill: #3987e5; }
+.k1 { stroke: #d95926; } .f1 { fill: #d95926; }
+.k2 { stroke: #199e70; } .f2 { fill: #199e70; }
+.k3 { stroke: #c98500; } .f3 { fill: #c98500; }
+.k4 { stroke: #d55181; } .f4 { fill: #d55181; }
+.k5 { stroke: #0ca30c; } .f5 { fill: #0ca30c; }
+.k6 { stroke: #9085e9; } .f6 { fill: #9085e9; }
+.k7 { stroke: #e66767; } .f7 { fill: #e66767; }
+}
+</style>
+<rect x="0.5" y="0.5" width="759" height="393" rx="10" class="bg"/>
+<text x="24" y="34" class="t" font-size="15" font-weight="600">Share of starting tickets built</text>
+<text x="24" y="56" class="s" font-size="12">Starting tickets completed among those taken, a player in self-play: 100 % - all of them built; a point a training line, every</text>
+<text x="24" y="72" class="s" font-size="12">5 minutes.</text>
+<line x1="24" y1="92" x2="40" y2="92" class="k0" stroke-width="2.5"/>
+<text x="46" y="96" class="s" font-size="12">small network</text>
+<line x1="142.0" y1="92" x2="158.0" y2="92" class="k1" stroke-width="2.5"/>
+<text x="164.0" y="96" class="s" font-size="12">large network</text>
+<line x1="263.12" y1="92" x2="279.12" y2="92" class="ref"/>
+<text x="285.12" y="96" class="s" font-size="12">success threshold 97.5 %</text>
+<line x1="66.3" y1="346.0" x2="604.7" y2="346.0" class="grid"/>
+<text x="58.3" y="350.0" class="m" font-size="11.5" text-anchor="end">0</text>
+<line x1="66.3" y1="300.0" x2="604.7" y2="300.0" class="grid"/>
+<text x="58.3" y="304.0" class="m" font-size="11.5" text-anchor="end">20</text>
+<line x1="66.3" y1="254.0" x2="604.7" y2="254.0" class="grid"/>
+<text x="58.3" y="258.0" class="m" font-size="11.5" text-anchor="end">40</text>
+<line x1="66.3" y1="208.0" x2="604.7" y2="208.0" class="grid"/>
+<text x="58.3" y="212.0" class="m" font-size="11.5" text-anchor="end">60</text>
+<line x1="66.3" y1="162.0" x2="604.7" y2="162.0" class="grid"/>
+<text x="58.3" y="166.0" class="m" font-size="11.5" text-anchor="end">80</text>
+<line x1="66.3" y1="116.0" x2="604.7" y2="116.0" class="grid"/>
+<text x="58.3" y="120.0" class="m" font-size="11.5" text-anchor="end">100</text>
+<line x1="66.3" y1="346" x2="604.7" y2="346" class="axis"/>
+<text x="66.3" y="364" class="m" font-size="11.5" text-anchor="middle">0</text>
+<text x="222.1" y="364" class="m" font-size="11.5" text-anchor="middle">200k</text>
+<text x="377.8" y="364" class="m" font-size="11.5" text-anchor="middle">400k</text>
+<text x="533.6" y="364" class="m" font-size="11.5" text-anchor="middle">600k</text>
+<text x="335.5" y="384" class="m" font-size="11.5" text-anchor="middle">training games</text>
+<text transform="translate(28 231.0) rotate(-90)" class="m" font-size="11.5" text-anchor="middle">% of starting tickets</text>
+<clipPath id="plot"><rect x="66.3" y="114" width="538.4" height="234"/></clipPath>
+<g clip-path="url(#plot)">
+<line x1="66.3" y1="121.8" x2="604.7" y2="121.8" class="ref"/>
+<path d="M81.0 291.6 L98.2 163.1 L117.2 132.7 L135.9 128.1 L154.9 126.0 L173.8 124.1 L192.3 124.6 L211.3 122.9 L230.4 123.3 L248.9 122.5 L267.7 123.3 L286.4 123.0 L305.0 122.2 L323.7 122.8 L342.0 122.5 L360.5 122.6 L379.5 122.8 L398.7 121.9 L417.1 122.0 L436.1 122.1 L454.5 122.6 L473.5 122.2 L492.7 122.6 L511.2 122.3 L529.8 121.9 L548.7 121.9 L567.0 122.4 L586.0 121.8 L604.7 121.7" class="line k0" stroke-width="2.5"/>
+<circle cx="81.0" cy="291.6" r="2.2" class="f0"/>
+<circle cx="98.2" cy="163.1" r="2.2" class="f0"/>
+<circle cx="117.2" cy="132.7" r="2.2" class="f0"/>
+<circle cx="135.9" cy="128.1" r="2.2" class="f0"/>
+<circle cx="154.9" cy="126.0" r="2.2" class="f0"/>
+<circle cx="173.8" cy="124.1" r="2.2" class="f0"/>
+<circle cx="192.3" cy="124.6" r="2.2" class="f0"/>
+<circle cx="211.3" cy="122.9" r="2.2" class="f0"/>
+<circle cx="230.4" cy="123.3" r="2.2" class="f0"/>
+<circle cx="248.9" cy="122.5" r="2.2" class="f0"/>
+<circle cx="267.7" cy="123.3" r="2.2" class="f0"/>
+<circle cx="286.4" cy="123.0" r="2.2" class="f0"/>
+<circle cx="305.0" cy="122.2" r="2.2" class="f0"/>
+<circle cx="323.7" cy="122.8" r="2.2" class="f0"/>
+<circle cx="342.0" cy="122.5" r="2.2" class="f0"/>
+<circle cx="360.5" cy="122.6" r="2.2" class="f0"/>
+<circle cx="379.5" cy="122.8" r="2.2" class="f0"/>
+<circle cx="398.7" cy="121.9" r="2.2" class="f0"/>
+<circle cx="417.1" cy="122.0" r="2.2" class="f0"/>
+<circle cx="436.1" cy="122.1" r="2.2" class="f0"/>
+<circle cx="454.5" cy="122.6" r="2.2" class="f0"/>
+<circle cx="473.5" cy="122.2" r="2.2" class="f0"/>
+<circle cx="492.7" cy="122.6" r="2.2" class="f0"/>
+<circle cx="511.2" cy="122.3" r="2.2" class="f0"/>
+<circle cx="529.8" cy="121.9" r="2.2" class="f0"/>
+<circle cx="548.7" cy="121.9" r="2.2" class="f0"/>
+<circle cx="567.0" cy="122.4" r="2.2" class="f0"/>
+<circle cx="586.0" cy="121.8" r="2.2" class="f0"/>
+<circle cx="604.7" cy="121.7" r="2.2" class="f0"/>
+<path d="M69.7 334.4 L72.2 333.5 L75.2 265.6 L78.7 192.9 L82.6 155.9 L86.4 128.9 L90.7 128.3 L94.5 127.5 L98.9 124.6 L102.9 124.2 L106.8 125.1 L111.0 123.5 L114.8 123.6 L119.0 123.4 L122.9 123.0 L127.0 123.7 L131.1 123.1 L134.9 123.0 L139.1 124.3 L143.2 122.2 L146.9 122.8 L150.9 122.5 L155.1 122.4 L159.0 122.0 L163.0 122.1 L167.0 122.6 L171.4 122.1 L175.4 122.8 L179.2 121.7" class="line k1" stroke-width="2.5"/>
+<circle cx="69.7" cy="334.4" r="2.2" class="f1"/>
+<circle cx="72.2" cy="333.5" r="2.2" class="f1"/>
+<circle cx="75.2" cy="265.6" r="2.2" class="f1"/>
+<circle cx="78.7" cy="192.9" r="2.2" class="f1"/>
+<circle cx="82.6" cy="155.9" r="2.2" class="f1"/>
+<circle cx="86.4" cy="128.9" r="2.2" class="f1"/>
+<circle cx="90.7" cy="128.3" r="2.2" class="f1"/>
+<circle cx="94.5" cy="127.5" r="2.2" class="f1"/>
+<circle cx="98.9" cy="124.6" r="2.2" class="f1"/>
+<circle cx="102.9" cy="124.2" r="2.2" class="f1"/>
+<circle cx="106.8" cy="125.1" r="2.2" class="f1"/>
+<circle cx="111.0" cy="123.5" r="2.2" class="f1"/>
+<circle cx="114.8" cy="123.6" r="2.2" class="f1"/>
+<circle cx="119.0" cy="123.4" r="2.2" class="f1"/>
+<circle cx="122.9" cy="123.0" r="2.2" class="f1"/>
+<circle cx="127.0" cy="123.7" r="2.2" class="f1"/>
+<circle cx="131.1" cy="123.1" r="2.2" class="f1"/>
+<circle cx="134.9" cy="123.0" r="2.2" class="f1"/>
+<circle cx="139.1" cy="124.3" r="2.2" class="f1"/>
+<circle cx="143.2" cy="122.2" r="2.2" class="f1"/>
+<circle cx="146.9" cy="122.8" r="2.2" class="f1"/>
+<circle cx="150.9" cy="122.5" r="2.2" class="f1"/>
+<circle cx="155.1" cy="122.4" r="2.2" class="f1"/>
+<circle cx="159.0" cy="122.0" r="2.2" class="f1"/>
+<circle cx="163.0" cy="122.1" r="2.2" class="f1"/>
+<circle cx="167.0" cy="122.6" r="2.2" class="f1"/>
+<circle cx="171.4" cy="122.1" r="2.2" class="f1"/>
+<circle cx="175.4" cy="122.8" r="2.2" class="f1"/>
+<circle cx="179.2" cy="121.7" r="2.2" class="f1"/>
+</g>
+<line x1="610.7" y1="121.7" x2="620.7" y2="121.7" class="k0" stroke-width="2.5"/>
+<text x="624.7" y="125.7" class="s" font-size="11.5"><tspan class="t" font-weight="600">97.5 %</tspan> small network</text>
+<line x1="610.7" y1="136.7" x2="620.7" y2="136.7" class="k1" stroke-width="2.5"/>
+<text x="624.7" y="140.7" class="s" font-size="11.5"><tspan class="t" font-weight="600">97.5 %</tspan> large network</text>
+</svg>

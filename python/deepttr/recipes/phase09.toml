@@ -1,0 +1,64 @@
+phase = 9
+name = "Playing the proven move"
+about = """
+Phase 8's training, against the ends of phases 5, 6, 7 and 8. Within a table an opponent's share of
+the games follows (1 - w)^2, where w is the share of games the network that starts the phase wins
+against it, measured before the start, so the network meets most the opponents it loses to. A
+look-ahead teacher works in a share of the games as in phase 8, but in the last third of a game only -
+once some seat holds fewer than 25 trains: there it plays out every choice of tickets and a tenth of
+the other decisions (at a table of n, a tenth times 2 / n), in its own games at every table. The network's first choice
+and up to three other options are each played to the end in eight worlds, the hidden cards dealt
+afresh and every seat moving by samples of the policy; an option that comes out ahead is played again
+with the first choice in 24 fresh worlds, and becomes a lesson if it is still ahead there by seven
+points on average, whatever the spread (from step 72,827; from step 58,825 by five; until then by ten
+points and two standard errors, at a table of two only); each lesson is trained on 32 times. New in this phase: the look-ahead's
+game then goes on with the move proven better, not with the move the network drew - a move that is not
+the network's own, which neither its policy nor its critic learns from, while the moves after it they
+do. The reward keeps the bonus for the own points. The phase has no end rule: it trains until it is
+stopped.
+"""
+
+[train]
+critic = true
+td = true
+played_baseline = true
+critic_td = true
+critic_brake = true
+bonus = true
+lookahead = true
+# a lesson: ahead by 7 points on average in the check's 24 worlds, no standard errors asked
+look_points = 7.0
+look_z = 0.0
+# the look-ahead's own games at every table (no look_tables: the run's 2, 3, 4, 5)
+lesson_reuse = 32.0
+# the look-ahead's game goes on with the move its check proved better (not trained as the network's own)
+play_proven = true
+# the look-ahead looks only in the last third of a game: once some seat holds fewer than 25 trains
+look_trains_below = 25
+
+# the league's total share of a worker's games at each table, shared out by the places
+[places]
+totals = { 2 = 0.1419, 3 = 0.2121, 4 = 0.2829, 5 = 0.3540 }
+
+[[league]]
+name = "phase 5"
+player = "phase 5"
+shares = "places"
+
+[[league]]
+name = "phase 6"
+player = "phase 6"
+shares = "places"
+
+[[league]]
+name = "phase 7"
+player = "phase 7"
+shares = "places"
+
+[[league]]
+name = "phase 8"
+player = "phase 8"
+shares = "places"
+
+[end]
+rule = "open"  # no end rule: the phase trains until a file STOP stops it

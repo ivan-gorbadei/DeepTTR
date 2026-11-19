@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-label="Rating of each phase&#x27;s end">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.grid, .axis { stroke-width: 1; }
+.ref { stroke-width: 1; stroke-dasharray: 4 3; }
+.line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.raw { fill: none; stroke-width: 1.2; opacity: 0.28; }
+.band { opacity: 0.16; }
+.ring { stroke-width: 1.5; }
+.bg { fill: #fcfcfb; stroke: #e1e0d9; }
+.grid { stroke: #e1e0d9; }
+.axis { stroke: #c3c2b7; }
+.pb { fill: #f2f1ec; }
+.ref { stroke: #898781; }
+.t { fill: #0b0b0b; }
+.s { fill: #52514e; }
+.m { fill: #898781; }
+.ring { stroke: #fcfcfb; }
+.kink { stroke: #0b0b0b; }
+.fink { fill: #0b0b0b; }
+.k0 { stroke: #2a78d6; } .f0 { fill: #2a78d6; }
+.k1 { stroke: #eb6834; } .f1 { fill: #eb6834; }
+.k2 { stroke: #1baf7a; } .f2 { fill: #1baf7a; }
+.k3 { stroke: #eda100; } .f3 { fill: #eda100; }
+.k4 { stroke: #e87ba4; } .f4 { fill: #e87ba4; }
+.k5 { stroke: #008300; } .f5 { fill: #008300; }
+.k6 { stroke: #6250d6; } .f6 { fill: #6250d6; }
+.k7 { stroke: #e34948; } .f7 { fill: #e34948; }
+@media (prefers-color-scheme: dark) {
+.bg { fill: #1a1a19; stroke: #2c2c2a; }
+.grid { stroke: #2c2c2a; }
+.axis { stroke: #383835; }
+.pb { fill: #222221; }
+.ref { stroke: #898781; }
+.t { fill: #f0efec; }
+.s { fill: #c3c2b7; }
+.m { fill: #898781; }
+.ring { stroke: #1a1a19; }
+.kink { stroke: #f0efec; }
+.fink { fill: #f0efec; }
+.k0 { stroke: #3987e5; } .f0 { fill: #3987e5; }
+.k1 { stroke: #d95926; } .f1 { fill: #d95926; }
+.k2 { stroke: #199e70; } .f2 { fill: #199e70; }
+.k3 { stroke: #c98500; } .f3 { fill: #c98500; }
+.k4 { stroke: #d55181; } .f4 { fill: #d55181; }
+.k5 { stroke: #0ca30c; } .f5 { fill: #0ca30c; }
+.k6 { stroke: #9085e9; } .f6 { fill: #9085e9; }
+.k7 { stroke: #e66767; } .f7 { fill: #e66767; }
+}
+</style>
+<rect x="0.5" y="0.5" width="759" height="393" rx="10" class="bg"/>
+<text x="24" y="34" class="t" font-size="15" font-weight="600">Rating of each phase&#x27;s end</text>
+<text x="24" y="56" class="s" font-size="12">Every phase&#x27;s end network and the two bots on one Elo scale, the ticket builder at 0, from duplicate matches at a table</text>
+<text x="24" y="72" class="s" font-size="12">of two (53,600 games), everyone by its first choice; bars: 95 % interval.</text>
+<circle cx="32" cy="92" r="4" class="f0"/>
+<text x="46" y="96" class="s" font-size="12">small network</text>
+<circle cx="150.0" cy="92" r="4" class="f1"/>
+<text x="164.0" y="96" class="s" font-size="12">large network</text>
+<line x1="263.12" y1="92" x2="279.12" y2="92" class="ref"/>
+<text x="285.12" y="96" class="s" font-size="12">card hoarder</text>
+<line x1="380.64" y1="92" x2="396.64" y2="92" class="ref"/>
+<text x="402.64" y="96" class="s" font-size="12">ticket builder</text>
+<line x1="82.7" y1="346.0" x2="736.0" y2="346.0" class="grid"/>
+<text x="74.7" y="350.0" class="m" font-size="11.5" text-anchor="end">-500</text>
+<line x1="82.7" y1="288.5" x2="736.0" y2="288.5" class="grid"/>
+<text x="74.7" y="292.5" class="m" font-size="11.5" text-anchor="end">0</text>
+<line x1="82.7" y1="231.0" x2="736.0" y2="231.0" class="grid"/>
+<text x="74.7" y="235.0" class="m" font-size="11.5" text-anchor="end">+500</text>
+<line x1="82.7" y1="173.5" x2="736.0" y2="173.5" class="grid"/>
+<text x="74.7" y="177.5" class="m" font-size="11.5" text-anchor="end">+1,000</text>
+<line x1="82.7" y1="116.0" x2="736.0" y2="116.0" class="grid"/>
+<text x="74.7" y="120.0" class="m" font-size="11.5" text-anchor="end">+1,500</text>
+<line x1="82.7" y1="346" x2="736.0" y2="346" class="axis"/>
+<text x="119.0" y="364" class="m" font-size="11.5" text-anchor="middle">1</text>
+<text x="191.6" y="364" class="m" font-size="11.5" text-anchor="middle">2</text>
+<text x="264.1" y="364" class="m" font-size="11.5" text-anchor="middle">3</text>
+<text x="336.7" y="364" class="m" font-size="11.5" text-anchor="middle">4</text>
+<text x="409.3" y="364" class="m" font-size="11.5" text-anchor="middle">5</text>
+<text x="481.9" y="364" class="m" font-size="11.5" text-anchor="middle">6</text>
+<text x="554.5" y="364" class="m" font-size="11.5" text-anchor="middle">7</text>
+<text x="627.1" y="364" class="m" font-size="11.5" text-anchor="middle">8</text>
+<text x="699.7" y="364" class="m" font-size="11.5" text-anchor="middle">9</text>
+<text x="409.3" y="384" class="m" font-size="11.5" text-anchor="middle">phase</text>
+<text transform="translate(28 231.0) rotate(-90)" class="m" font-size="11.5" text-anchor="middle">Elo</text>
+<clipPath id="plot"><rect x="82.7" y="114" width="653.3" height="234"/></clipPath>
+<g clip-path="url(#plot)">
+<line x1="82.7" y1="228.7" x2="736.0" y2="228.7" class="ref"/>
+<line x1="82.7" y1="288.5" x2="736.0" y2="288.5" class="ref"/>
+<line x1="119.0" y1="324.9" x2="119.0" y2="318.0" class="k0" stroke-width="1.5"/>
+<line x1="191.6" y1="249.5" x2="191.6" y2="244.3" class="k0" stroke-width="1.5"/>
+<line x1="264.1" y1="247.9" x2="264.1" y2="242.8" class="k0" stroke-width="1.5"/>
+<line x1="336.7" y1="257.6" x2="336.7" y2="252.5" class="k0" stroke-width="1.5"/>
+<line x1="409.3" y1="221.9" x2="409.3" y2="216.6" class="k0" stroke-width="1.5"/>
+<line x1="481.9" y1="202.5" x2="481.9" y2="196.9" class="k0" stroke-width="1.5"/>
+<line x1="554.5" y1="190.3" x2="554.5" y2="184.4" class="k0" stroke-width="1.5"/>
+<line x1="627.1" y1="166.0" x2="627.1" y2="159.7" class="k0" stroke-width="1.5"/>
+<line x1="699.7" y1="152.8" x2="699.7" y2="146.0" class="k0" stroke-width="1.5"/>
+<path d="M119.0 321.5 L191.6 246.9 L264.1 245.3 L336.7 255.0 L409.3 219.2 L481.9 199.7 L554.5 187.4 L627.1 162.8 L699.7 149.4" class="line k0" stroke-width="2.5"/>
+<circle cx="119.0" cy="321.5" r="4" class="f0"/>
+<circle cx="191.6" cy="246.9" r="4" class="f0"/>
+<circle cx="264.1" cy="245.3" r="4" class="f0"/>
+<circle cx="336.7" cy="255.0" r="4" class="f0"/>
+<circle cx="409.3" cy="219.2" r="4" class="f0"/>
+<circle cx="481.9" cy="199.7" r="4" class="f0"/>
+<circle cx="554.5" cy="187.4" r="4" class="f0"/>
+<circle cx="627.1" cy="162.8" r="4" class="f0"/>
+<circle cx="699.7" cy="149.4" r="4" class="f0"/>
+<line x1="119.0" y1="334.4" x2="119.0" y2="326.7" class="k1" stroke-width="1.5"/>
+<line x1="191.6" y1="246.2" x2="191.6" y2="241.0" class="k1" stroke-width="1.5"/>
+<line x1="264.1" y1="244.1" x2="264.1" y2="239.0" class="k1" stroke-width="1.5"/>
+<line x1="336.7" y1="238.6" x2="336.7" y2="233.4" class="k1" stroke-width="1.5"/>
+<line x1="409.3" y1="224.2" x2="409.3" y2="218.8" class="k1" stroke-width="1.5"/>
+<line x1="481.9" y1="194.6" x2="481.9" y2="188.9" class="k1" stroke-width="1.5"/>
+<line x1="554.5" y1="176.2" x2="554.5" y2="170.1" class="k1" stroke-width="1.5"/>
+<line x1="627.1" y1="156.6" x2="627.1" y2="150.2" class="k1" stroke-width="1.5"/>
+<line x1="699.7" y1="147.3" x2="699.7" y2="140.6" class="k1" stroke-width="1.5"/>
+<path d="M119.0 330.5 L191.6 243.6 L264.1 241.5 L336.7 236.0 L409.3 221.5 L481.9 191.7 L554.5 173.1 L627.1 153.4 L699.7 144.0" class="line k1" stroke-width="2.5"/>
+<circle cx="119.0" cy="330.5" r="4" class="f1"/>
+<circle cx="191.6" cy="243.6" r="4" class="f1"/>
+<circle cx="264.1" cy="241.5" r="4" class="f1"/>
+<circle cx="336.7" cy="236.0" r="4" class="f1"/>
+<circle cx="409.3" cy="221.5" r="4" class="f1"/>
+<circle cx="481.9" cy="191.7" r="4" class="f1"/>
+<circle cx="554.5" cy="173.1" r="4" class="f1"/>
+<circle cx="627.1" cy="153.4" r="4" class="f1"/>
+<circle cx="699.7" cy="144.0" r="4" class="f1"/>
+</g>
+<text x="119.0" y="310.0" class="t" font-size="12" font-weight="600" text-anchor="middle">-287</text>
+<text x="699.7" y="170.8" class="t" font-size="12" font-weight="600" text-anchor="middle">+1,210</text>
+<text x="119.0" y="352.4" class="t" font-size="12" font-weight="600" text-anchor="middle">-366</text>
+<text x="699.7" y="132.6" class="t" font-size="12" font-weight="600" text-anchor="middle">+1,257</text>
+</svg>
