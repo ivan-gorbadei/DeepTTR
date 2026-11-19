@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="760" height="410" role="img" aria-label="Ticket points of two: moves as in training">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.grid, .axis { stroke-width: 1; }
+.ref { stroke-width: 1; stroke-dasharray: 4 3; }
+.line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.raw { fill: none; stroke-width: 1.2; opacity: 0.28; }
+.band { opacity: 0.16; }
+.ring { stroke-width: 1.5; }
+.bg { fill: #fcfcfb; stroke: #e1e0d9; }
+.grid { stroke: #e1e0d9; }
+.axis { stroke: #c3c2b7; }
+.pb { fill: #f2f1ec; }
+.ref { stroke: #898781; }
+.t { fill: #0b0b0b; }
+.s { fill: #52514e; }
+.m { fill: #898781; }
+.ring { stroke: #fcfcfb; }
+.kink { stroke: #0b0b0b; }
+.fink { fill: #0b0b0b; }
+.k0 { stroke: #2a78d6; } .f0 { fill: #2a78d6; }
+.k1 { stroke: #eb6834; } .f1 { fill: #eb6834; }
+.k2 { stroke: #1baf7a; } .f2 { fill: #1baf7a; }
+.k3 { stroke: #eda100; } .f3 { fill: #eda100; }
+.k4 { stroke: #e87ba4; } .f4 { fill: #e87ba4; }
+.k5 { stroke: #008300; } .f5 { fill: #008300; }
+.k6 { stroke: #6250d6; } .f6 { fill: #6250d6; }
+.k7 { stroke: #e34948; } .f7 { fill: #e34948; }
+@media (prefers-color-scheme: dark) {
+.bg { fill: #1a1a19; stroke: #2c2c2a; }
+.grid { stroke: #2c2c2a; }
+.axis { stroke: #383835; }
+.pb { fill: #222221; }
+.ref { stroke: #898781; }
+.t { fill: #f0efec; }
+.s { fill: #c3c2b7; }
+.m { fill: #898781; }
+.ring { stroke: #1a1a19; }
+.kink { stroke: #f0efec; }
+.fink { fill: #f0efec; }
+.k0 { stroke: #3987e5; } .f0 { fill: #3987e5; }
+.k1 { stroke: #d95926; } .f1 { fill: #d95926; }
+.k2 { stroke: #199e70; } .f2 { fill: #199e70; }
+.k3 { stroke: #c98500; } .f3 { fill: #c98500; }
+.k4 { stroke: #d55181; } .f4 { fill: #d55181; }
+.k5 { stroke: #0ca30c; } .f5 { fill: #0ca30c; }
+.k6 { stroke: #9085e9; } .f6 { fill: #9085e9; }
+.k7 { stroke: #e66767; } .f7 { fill: #e66767; }
+}
+</style>
+<rect x="0.5" y="0.5" width="759" height="409" rx="10" class="bg"/>
+<text x="24" y="34" class="t" font-size="15" font-weight="600">Ticket points of two: moves as in training</text>
+<text x="24" y="56" class="s" font-size="12">Usual play - a measure at every snapshot: 1,024 games of two on the same deals by phase 2&#x27;s rules, the network choosing</text>
+<text x="24" y="72" class="s" font-size="12">its move at random by its probabilities, as in training.</text>
+<text x="24" y="88" class="s" font-size="12">first 36.1, best 73.2, last 73.2 (step 40,000)</text>
+<circle cx="32" cy="108" r="4" class="f2"/>
+<text x="46" y="112" class="s" font-size="12">usual play (1,024 games of two on the same deals)</text>
+<line x1="343.36" y1="108" x2="359.36" y2="108" class="ref"/>
+<text x="365.36" y="112" class="s" font-size="12">goal: 72</text>
+<line x1="62.9" y1="362.0" x2="692.3" y2="362.0" class="grid"/>
+<text x="54.9" y="366.0" class="m" font-size="11.5" text-anchor="end">30</text>
+<line x1="62.9" y1="316.0" x2="692.3" y2="316.0" class="grid"/>
+<text x="54.9" y="320.0" class="m" font-size="11.5" text-anchor="end">40</text>
+<line x1="62.9" y1="270.0" x2="692.3" y2="270.0" class="grid"/>
+<text x="54.9" y="274.0" class="m" font-size="11.5" text-anchor="end">50</text>
+<line x1="62.9" y1="224.0" x2="692.3" y2="224.0" class="grid"/>
+<text x="54.9" y="228.0" class="m" font-size="11.5" text-anchor="end">60</text>
+<line x1="62.9" y1="178.0" x2="692.3" y2="178.0" class="grid"/>
+<text x="54.9" y="182.0" class="m" font-size="11.5" text-anchor="end">70</text>
+<line x1="62.9" y1="132.0" x2="692.3" y2="132.0" class="grid"/>
+<text x="54.9" y="136.0" class="m" font-size="11.5" text-anchor="end">80</text>
+<line x1="62.9" y1="362" x2="692.3" y2="362" class="axis"/>
+<text x="62.9" y="380" class="m" font-size="11.5" text-anchor="middle">0</text>
+<text x="267.8" y="380" class="m" font-size="11.5" text-anchor="middle">50k</text>
+<text x="472.7" y="380" class="m" font-size="11.5" text-anchor="middle">100k</text>
+<text x="677.6" y="380" class="m" font-size="11.5" text-anchor="middle">150k</text>
+<text x="377.6" y="400" class="m" font-size="11.5" text-anchor="middle">training games</text>
+<text transform="translate(28 247.0) rotate(-90)" class="m" font-size="11.5" text-anchor="middle">ticket points a player a game</text>
+<clipPath id="plot"><rect x="62.9" y="130" width="629.5" height="234"/></clipPath>
+<g clip-path="url(#plot)">
+<line x1="692.3" y1="132" x2="692.3" y2="362" class="ref"/>
+<line x1="62.9" y1="168.8" x2="692.3" y2="168.8" class="ref"/>
+<path d="M62.9 334.1 L100.5 278.8 L111.7 246.7 L150.7 233.8 L184.4 215.8 L218.9 203.4 L252.3 188.0 L285.3 185.5 L317.8 185.8 L349.2 185.6 L383.8 187.7 L414.7 185.4 L447.0 174.6 L479.0 182.6 L511.3 170.2 L544.8 177.7 L576.9 175.3 L609.0 181.0 L642.4 177.8 L675.0 169.4 L692.3 163.4" class="line k2" stroke-width="2.5"/>
+<circle cx="62.9" cy="334.1" r="4" class="f2"/>
+<circle cx="100.5" cy="278.8" r="4" class="f2"/>
+<circle cx="111.7" cy="246.7" r="4" class="f2"/>
+<circle cx="150.7" cy="233.8" r="4" class="f2"/>
+<circle cx="184.4" cy="215.8" r="4" class="f2"/>
+<circle cx="218.9" cy="203.4" r="4" class="f2"/>
+<circle cx="252.3" cy="188.0" r="4" class="f2"/>
+<circle cx="285.3" cy="185.5" r="4" class="f2"/>
+<circle cx="317.8" cy="185.8" r="4" class="f2"/>
+<circle cx="349.2" cy="185.6" r="4" class="f2"/>
+<circle cx="383.8" cy="187.7" r="4" class="f2"/>
+<circle cx="414.7" cy="185.4" r="4" class="f2"/>
+<circle cx="447.0" cy="174.6" r="4" class="f2"/>
+<circle cx="479.0" cy="182.6" r="4" class="f2"/>
+<circle cx="511.3" cy="170.2" r="4" class="f2"/>
+<circle cx="544.8" cy="177.7" r="4" class="f2"/>
+<circle cx="576.9" cy="175.3" r="4" class="f2"/>
+<circle cx="609.0" cy="181.0" r="4" class="f2"/>
+<circle cx="642.4" cy="177.8" r="4" class="f2"/>
+<circle cx="675.0" cy="169.4" r="4" class="f2"/>
+<circle cx="692.3" cy="163.4" r="4" class="f2"/>
+</g>
+<text x="692.3" y="127" class="m" font-size="11" text-anchor="end">end</text>
+<line x1="698.3" y1="163.4" x2="708.3" y2="163.4" class="k2" stroke-width="2.5"/>
+<text x="712.3" y="167.4" class="s" font-size="11.5"><tspan class="t" font-weight="600">73.2</tspan></text>
+</svg>

@@ -1,0 +1,42 @@
+phase = 5
+name = "Beating the scripted bots"
+about = """
+Proximal policy optimization with a learned critic, at tables of two to five, against the ticket
+builder, the card hoarder and the network of phase 4. Every deal is played once with the network in
+each seat and the opponent in all the others, so the luck of the deal cancels. The network of phase
+4 plays its best move, as phase 2's measure defines it. A move's reward is its seat's margin over
+the strongest other seat, less the table's mean margin, with a bonus for the network's own points up
+to 160, whole from the first step; there is no bonus for tickets. A move's expectation is the critic's
+forecast when the move was played, not its forecast at training time, which has learned the results
+of the games it trains on; the critic learns lambda-returns of lambda 0.95, not the bare result; and
+a share of every opponent's games is held out, the critic measured on them and on the games it
+trains on, its loss's weight falling while the gap between the two grows. The phase ends after two
+million training games, at the first measured snapshot past them.
+"""
+
+[train]
+critic = true
+played_baseline = true
+critic_td = true
+critic_brake = true
+bonus = true
+frozen_best = true
+
+[[league]]
+name = "card hoarder"
+player = "hoard"
+shares = { 2 = 0.0151, 3 = 0.0148, 4 = 0.0141, 5 = 0.0146 }
+
+[[league]]
+name = "ticket builder"
+player = "heuristic"
+shares = { 2 = 0.0161, 3 = 0.0154, 4 = 0.0152, 5 = 0.0146 }
+
+[[league]]
+name = "phase 4"
+player = "phase 4"
+shares = { 2 = 0.0628, 3 = 0.1384, 4 = 0.2530, 5 = 0.4161 }
+
+[end]
+rule = "games"
+games = 2_000_000

@@ -1,0 +1,50 @@
+phase = 8
+name = "Seeing further"
+about = """
+Against the ends of phases 5, 6 and 7. Within a table an opponent's share of the games follows
+(1 - w)^2, where w is the share of games the network that starts the phase wins against it,
+measured before the start as in phase 7, so the network meets most the opponents it loses to. A
+look-ahead teacher works in a share of the games. It plays out every choice of tickets and a tenth
+of the other decisions, in its own games at a table of two only. The network's first choice and up
+to three other options are each played to the end in eight worlds, the hidden cards dealt afresh
+and every seat moving by samples of the policy. An option that comes out ahead is played again with
+the first choice in 24 fresh worlds, and becomes a lesson only if it is still ahead by ten points
+and by two standard errors; each lesson is trained on 32 times. The reward keeps the bonus for the
+own points. The phase ends after two
+million training games, at the first measured snapshot past them.
+"""
+
+[train]
+critic = true
+td = true
+played_baseline = true
+critic_td = true
+critic_brake = true
+bonus = true
+lookahead = true
+look_points = 10.0
+look_tables = [2]
+lesson_reuse = 32.0
+
+# the league's total share of a worker's games at each table, shared out by the places
+[places]
+totals = { 2 = 0.1419, 3 = 0.2121, 4 = 0.2829, 5 = 0.3540 }
+
+[[league]]
+name = "phase 5"
+player = "phase 5"
+shares = "places"
+
+[[league]]
+name = "phase 6"
+player = "phase 6"
+shares = "places"
+
+[[league]]
+name = "phase 7"
+player = "phase 7"
+shares = "places"
+
+[end]
+rule = "games"
+games = 2_000_000
