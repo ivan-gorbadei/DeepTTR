@@ -14,8 +14,7 @@ points on average, whatever the spread (from step 72,827; from step 58,825 by fi
 points and two standard errors, at a table of two only); each lesson is trained on 32 times. New in this phase: the look-ahead's
 game then goes on with the move proven better, not with the move the network drew - a move that is not
 the network's own, which neither its policy nor its critic learns from, while the moves after it they
-do. The reward keeps the bonus for the own points. The phase has no end rule: it trains until it is
-stopped.
+do. The reward keeps the bonus for the own points. The phase ends after 3.44 million training games.
 """
 
 [train]
@@ -61,4 +60,5 @@ player = "phase 8"
 shares = "places"
 
 [end]
-rule = "open"  # no end rule: the phase trains until a file STOP stops it
+rule = "games"
+games = 3_444_506  # where the small network's phase was stopped by hand

@@ -146,7 +146,9 @@ def test_every_recipe_makes_a_phase_that_fits_together_on_the_ends_of_the_phases
 
     monkeypatch.setattr(curriculum, "measured_wins", lambda root, start, names, device: {(k, t): 0.5 for k in names for t in (2, 3, 4, 5)})
     steps = {}
-    for n in range(1, curriculum.PHASES + 1):
+    recipes = len(list(curriculum.RECIPES.glob("phase*.toml")))
+    assert recipes >= curriculum.PHASES
+    for n in range(1, recipes + 1):
         rec = curriculum.recipe(n)
         assert rec["phase"] == n and rec["name"] and len(rec["about"].split()) > 15
         cfg, chosen = curriculum.config_of(tmp_path, rec, (), None)

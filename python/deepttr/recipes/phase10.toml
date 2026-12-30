@@ -1,0 +1,67 @@
+phase = 10
+name = "Looking from the first route on"
+about = """
+Phase 9's training, against the ends of phases 6, 7, 8 and 9. Within a table an opponent's share of
+the games follows (1 - w)^2, where w is the share of games the network that starts the phase wins
+against it, measured before the start, so the network meets most the opponents it loses to. New in
+this phase, the look-ahead teacher works through the whole game and not in its last third only: it
+plays out every choice of tickets, from the opening on, and, once any player has claimed a route, a
+tenth of the other decisions (at a table of n, a tenth times 2 / n), in its own games at every table.
+The network's first choice and up to three other options are each played to the end in eight worlds,
+the hidden cards dealt afresh and every seat moving by samples of the policy; an option that comes
+out ahead is played again with the first choice in 24 fresh worlds, and goes on if it is still ahead
+there by seven points on average. It then has to hold once more, in 72 further fresh worlds, and
+becomes a lesson only if it is ahead there by two points (from step 290,874; until then the check in
+24 worlds was enough); each lesson is trained on 32 times. As in phase 9, the look-ahead's game goes
+on with the move proven better, not with the move the network drew, and neither the policy nor the
+critic learns from that move. The reward keeps the bonus for the own points. The phase has no end
+rule: it trains until it is stopped.
+"""
+
+[train]
+critic = true
+td = true
+played_baseline = true
+critic_td = true
+critic_brake = true
+bonus = true
+lookahead = true
+# a lesson: ahead by 7 points on average in the check's 24 worlds, no standard errors asked,
+look_points = 7.0
+look_z = 0.0
+# and still ahead by 2 points in 72 further worlds
+look_confirm = 72
+look_confirm_points = 2.0
+# the look-ahead's own games at every table (no look_tables: the run's 2, 3, 4, 5)
+lesson_reuse = 32.0
+# the look-ahead's game goes on with the move its checks proved better (not trained as the network's own)
+play_proven = true
+# every choice of tickets from the opening on, the other decisions from the first route claimed on the board
+look_after_claim = true
+
+# the league's total share of a worker's games at each table, shared out by the places
+[places]
+totals = { 2 = 0.1419, 3 = 0.2121, 4 = 0.2829, 5 = 0.3540 }
+
+[[league]]
+name = "phase 6"
+player = "phase 6"
+shares = "places"
+
+[[league]]
+name = "phase 7"
+player = "phase 7"
+shares = "places"
+
+[[league]]
+name = "phase 8"
+player = "phase 8"
+shares = "places"
+
+[[league]]
+name = "phase 9"
+player = "phase 9"
+shares = "places"
+
+[end]
+rule = "open"  # no end rule: the phase trains until a file STOP stops it

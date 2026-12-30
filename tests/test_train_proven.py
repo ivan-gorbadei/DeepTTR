@@ -45,13 +45,14 @@ def test_the_look_aheads_pool_asks_the_engine_for_its_settings_alone(engine, mon
         W.make_pool(p, cfg, 1)
     assert [kw for kw in seen if kw.get("lookahead")] == [
         {"games": W.LOOK_GAMES, "seed": 1, "threads": 3, "rules": None, "tables": [2, 3, 4, 5], "lookahead": True, "look_points": 7.0,
-         "look_z": 0.0, "play_proven": True, "look_trains_below": 25, "playout_slots": W.LOOK_SLOTS}]
+         "look_z": 0.0, "play_proven": True, "look_trains_below": 25, "look_after_claim": False, "look_confirm": 0,
+         "look_confirm_points": 0.0, "playout_slots": W.LOOK_SLOTS}]
     seen.clear()
     plain = TrainConfig(lookahead=True, look_tables=(2, 3)).check()
     W.make_pool(W.plan(plain)[0][-1], plain, 5)
     assert seen == [{"games": W.LOOK_GAMES, "seed": 5, "threads": min(W.THREADS, os.cpu_count() or 1), "rules": None, "tables": [2, 3],
                      "lookahead": True, "look_points": 3.0, "look_z": 2.0, "play_proven": False, "look_trains_below": 0,
-                     "playout_slots": W.LOOK_SLOTS}]
+                     "look_after_claim": False, "look_confirm": 0, "look_confirm_points": 0.0, "playout_slots": W.LOOK_SLOTS}]
 
 
 def test_the_engine_plays_the_proven_move_and_marks_it(engine):
@@ -82,6 +83,63 @@ def test_the_look_aheads_pools_alone_look_late(engine, monkeypatch):
         W.make_pool(p, cfg, 1)
     assert all(kw.get("look_trains_below") == 25 for kw in seen if kw.get("lookahead"))
     assert not any("look_trains_below" in kw for kw in seen if not kw.get("lookahead"))
+
+
+@pytest.mark.parametrize("settings", [{"look_after_claim": True}, {"lookahead": True, "look_after_claim": True, "look_trains_below": 25}])
+def test_looking_from_the_first_claim_needs_the_look_ahead_alone(settings):
+    with pytest.raises(ValueError):
+        TrainConfig(league=LEAGUE, **settings).check()
+    TrainConfig(league=LEAGUE, lookahead=True, look_after_claim=True).check()
+
+
+def test_the_look_aheads_pools_alone_look_from_the_first_claim(engine, monkeypatch):
+    cfg = TrainConfig(league=LEAGUE, critic=True, td=True, lookahead=True, play_proven=True, look_after_claim=True).check()
+    seen = []
+    monkeypatch.setattr(engine, "SelfPlay", lambda **kw: seen.append(kw) or "pool")
+    for p in W.plan(cfg)[0]:
+        W.make_pool(p, cfg, 1)
+    looks = [kw for kw in seen if kw.get("lookahead")]
+    assert looks and all(kw["look_after_claim"] is True and kw["look_trains_below"] == 0 for kw in looks)
+    assert not any("look_after_claim" in kw for kw in seen if not kw.get("lookahead"))
+
+
+def test_the_engine_looks_from_the_first_claim(engine):
+    with pytest.raises(ValueError):
+        engine.SelfPlay(games=4, tables=[2], lookahead=True, look_after_claim=True, look_trains_below=25, playout_slots=512)
+    with pytest.raises(ValueError):
+        engine.SelfPlay(games=4, tables=[2], look_after_claim=True)
+    pool = engine.SelfPlay(games=6, tables=[2, 3], seed=35, lookahead=True, look_after_claim=True, playout_slots=512)
+    from test_selfplay import play
+    play(pool, 4)
+    assert pool.stats()["look_tried"] > 0
+
+
+@pytest.mark.parametrize("settings", [{"look_confirm": 72}, {"lookahead": True, "look_confirm": 1},
+                                      {"lookahead": True, "look_confirm_points": 2.0},
+                                      {"lookahead": True, "look_confirm": 72, "look_confirm_points": -1.0}])
+def test_the_second_check_needs_the_look_ahead_and_some_worlds(settings):
+    with pytest.raises(ValueError):
+        TrainConfig(league=LEAGUE, **settings).check()
+    TrainConfig(league=LEAGUE, lookahead=True, look_confirm=72, look_confirm_points=2.0).check()
+
+
+def test_the_second_check_reaches_the_engine_and_thins_the_lessons(engine, monkeypatch):
+    cfg = TrainConfig(league=LEAGUE, critic=True, td=True, lookahead=True, play_proven=True, look_confirm=72, look_confirm_points=2.0).check()
+    seen = []
+    with monkeypatch.context() as m:
+        m.setattr(engine, "SelfPlay", lambda **kw: seen.append(kw) or "pool")
+        for p in W.plan(cfg)[0]:
+            W.make_pool(p, cfg, 1)
+    looks = [kw for kw in seen if kw.get("lookahead")]
+    assert looks and all((kw["look_confirm"], kw["look_confirm_points"]) == (72, 2.0) for kw in looks)
+    assert not any("look_confirm" in kw for kw in seen if not kw.get("lookahead"))
+    from test_selfplay import play
+    pool = engine.SelfPlay(games=6, tables=[2], seed=33, lookahead=True, look_points=0.5, look_z=0.0, look_confirm=40,
+                           look_confirm_points=2.0, play_proven=True, playout_slots=512)
+    recs = play(pool, 6)
+    st = pool.stats()
+    assert 0 < st["look_proven"] < st["confirm_tried"] <= st["look_checked"], "some proven moves do not hold a second time"
+    assert np.isfinite(st["confirm_lead"]) and recs["look_table"].shape[1:] == (5, 32), "the second check's copies are not kept"
 
 
 def test_the_proof_by_points_alone_reaches_the_engine(engine, monkeypatch):

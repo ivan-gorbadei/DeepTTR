@@ -118,6 +118,19 @@ the two it must keep. The networks complete nearly every ticket they hold and jo
 the longest trail in almost every game. The large one draws fewer tickets against this opponent and
 wins a little more often with a few points less.
 
+The large network trained on in a tenth phase, and its end against the end of phase 9, the published
+network, on fresh deals (seed 21, 1,500 deals a table):
+
+| Table | Games | First alone | Last alone | Mean duplicate utility (95 % interval) | Mean score, phase 10 : phase 9 |
+|---|---|---|---|---|---|
+| 2 | 3000 | 55.1 % | 44.9 % | 0.101 (0.069, 0.134) | 122.4 : 117.4 |
+| 3 | 4500 | 35.6 % | 29.1 % | 0.065 (0.044, 0.086) | 126.0 : 122.6 |
+| 4 | 6000 | 25.4 % | 23.4 % | 0.021 (0.004, 0.038) | 123.2 : 121.9 |
+| 5 | 7500 | 21.3 % | 19.1 % | 0.030 (0.015, 0.044) | 114.0 : 112.8 |
+
+The edge is there at every table and it is small. On the rating scale, where phase 10 meets the ends
+before it and both bots, it does not show.
+
 ## The rating scale
 
 Matches between many players are put on one scale by a Bradley-Terry model (`deepttr.elo`):
@@ -134,9 +147,10 @@ python -m deepttr.elo games.jsonl --anchor heuristic
 
 A scale mixes only matches at one table size (`--players`, two by default).
 
-The ratings in the [README](../README.md#results) come from 134 matches of 400 games. Within each run
+The ratings in the [README](../README.md#results) come from 146 matches of 400 games. Within each run
 every phase's end met every other and the two bots. Between the runs, the end of a phase met the ends
-of the same phase and of the phases next to it.
+of the same phase and of the phases next to it. The end of the large network's phase 10 met the nine
+ends before it, the two bots and the end of the small network's phase 9.
 
 ## Reproducing
 

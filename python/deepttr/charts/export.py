@@ -36,6 +36,7 @@ PICKS = {
     7: ("plateau", "vs-phase-6"),  # the championship: most games against the opponents it loses to
     8: ("plateau", "score2"),
     9: ("plateau", "tickets2"),
+    10: ("plateau",),
 }
 # two runs together: the chart of a phase and the series of it that each run draws
 TOGETHER = {
@@ -49,6 +50,7 @@ TOGETHER = {
     7: (("plateau", 0),),
     8: (("plateau", 0),),
     9: (("plateau", 0), ("tickets2", 0)),  # the tickets taken
+    10: (("plateau", 0),),
 }
 POINTS = 120  # a longer line is drawn by the means of this many stretches of it
 CAPTION = {"n": "training games", "s": "training steps", "h": "hours of training"}
@@ -404,31 +406,35 @@ def means(points: list, count: int = POINTS) -> list:
     return [[sum(p[k] for p in points[a:b]) / (b - a) for k in range(4)] for a, b in zip(cuts, cuts[1:])]
 
 
-def together(charts: list[dict], views: list[dict], names: list[str], index: int) -> tuple[dict, dict]:
-    """Series `index` of one chart of several runs, as one chart with a line a run, and its view."""
+def together(charts: list[dict | None], views: list[dict | None], names: list[str], index: int) -> tuple[dict, dict]:
+    """Series `index` of one chart of several runs, as one chart with a line a run, and its view. A run
+    without the chart has None in its place; the others keep their colours."""
     ser = []
     for i, (c, name) in enumerate(zip(charts, names)):
+        if c is None:
+            continue
         s = c["series"][index]
         points = s["points"] if c["kind"] == "phases" or s["style"] == "dots" else means(s["points"])
         ser.append({**s, "name": name, "color": i, "points": points})
-    what = charts[0]["series"][index]["name"] if len(charts[0]["series"]) > 1 else ""
-    chart = {**charts[0], "series": ser, "title": charts[0]["title"] + (f" - {what}" if what else ""), "now": ""}
-    extents = [v.get("extent") or {} for v in views]
+    first = next(c for c in charts if c is not None)
+    what = first["series"][index]["name"] if len(first["series"]) > 1 else ""
+    chart = {**first, "series": ser, "title": first["title"] + (f" - {what}" if what else ""), "now": ""}
+    extents = [v.get("extent") or {} for v in views if v]
     return chart, {"extent": {k: max(float(e.get(k) or 0.0) for e in extents) for k in CAPTION}}
 
 
 def write_together(roots: list[str | Path], names: list[str], outdir: str | Path) -> list[Path]:
-    """The charts of `TOGETHER`, the runs of `roots` in each, as SVG files in `outdir`; one that some
-    run has no data for is passed over."""
+    """The charts of `TOGETHER`, the runs of `roots` in each, as SVG files in `outdir`. A phase that only
+    some runs have is drawn for those; a chart that one of them has no data for is passed over."""
     runs = [data.load(root)["views"] for root in roots]
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for key, picks in TOGETHER.items():
         views = [views.get(str(key)) for views in runs]
-        for cid, index in picks if all(views) else ():
-            charts = [next((c for c in v["charts"] if c["id"] == cid and len(c["series"]) > index), None) for v in views]
-            if all(charts):
+        for cid, index in picks if any(views) else ():
+            charts = [next((c for c in v["charts"] if c["id"] == cid and len(c["series"]) > index), None) if v else None for v in views]
+            if all(c for c, v in zip(charts, views) if v):
                 path = out / (f"curriculum-{cid}.svg" if key == "curriculum" else f"phase{key:02d}-{cid}.svg")
                 path.write_text(render(*together(charts, views, names, index)), encoding="utf-8", newline="\n")
                 written.append(path)
@@ -437,7 +443,7 @@ def write_together(roots: list[str | Path], names: list[str], outdir: str | Path
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Static SVG charts of a training run: a few a phase, two of the curriculum.")
-    ap.add_argument("run_root", help="the run's folder: phase01 .. phase09 and elo.json")
+    ap.add_argument("run_root", help="the run's folder: phase01 .. phase10 and elo.json")
     ap.add_argument("outdir", help="where the SVG files go")
     ap.add_argument("--beside", metavar="RUN_ROOT2", default=None, help="a second run, drawn in the same charts")
     ap.add_argument("--names", default="first run,second run", help="the two runs' names in the charts, with a comma between")

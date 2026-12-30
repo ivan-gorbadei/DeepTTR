@@ -20,13 +20,16 @@
 //!     rest of the game played by the network's first choice; the options whose tickets score most on
 //!     average are the lesson;
 //!   - the look-ahead (`lookahead`): at a share of the decisions and at every choice of tickets (with
-//!     `look_trains_below`, only once some seat holds fewer trains than that), the first choice and up
+//!     `look_trains_below`, only once some seat holds fewer trains than that; with `look_after_claim`,
+//!     a decision other than a choice of tickets only once a route is claimed), the first choice and up
 //!     to three other moves are played in `LOOK_WORLDS` sampled worlds each, every seat by a sample of
 //!     the policy; the best other move, if it ended ahead, goes again with the first choice into fresh
 //!     worlds (`LOOK_CHECK`, `look_check_keep` for a choice of tickets), and the move is a lesson
 //!     only when the check proves it the better by `look_points` and `look_z` standard errors
-//!     (`look::look_better_z`). The decision's own record keeps every copy's margin
-//!     (`Record::look`). With `play_proven` the game goes on with the proven move
+//!     (`look::look_better_z`). With `look_confirm` the proven move must hold once more: it goes with
+//!     the first choice into that many further fresh worlds, and is a lesson only when it is ahead
+//!     there by `look_confirm_points` too. The decision's own record keeps the look's and the check's
+//!     margins (`Record::look`). With `play_proven` the game goes on with the proven move
 //!     (`Record::forced` 1).
 //!
 //! The opponents (`Opponents`): none (self-play: every seat the network being trained), a bot or one
@@ -125,6 +128,10 @@ pub struct PoolConfig {
     pub look_points: f32,
     /// the standard errors the lead must also have (`look::look_better_z`); 0: the points alone
     pub look_z: f32,
+    /// a move the check proved goes once more, with the first choice, into this many fresh worlds, and
+    /// is a lesson only when it leads there by `look_confirm_points` on average; 0: the check is enough
+    pub look_confirm: usize,
+    pub look_confirm_points: f32,
     /// copies under way at most
     pub playout_slots: usize,
     /// the frozen network plays its best move (`arena::best_choice`), not its first choice
@@ -136,6 +143,9 @@ pub struct PoolConfig {
     /// the look-ahead looks at a decision only once some seat holds fewer trains than this - the last
     /// third of a game at 25 of 45; 0: at any moment
     pub look_trains_below: u8,
+    /// the look-ahead looks at a decision other than a choice of tickets only once some route on the
+    /// board is claimed, by any seat; at every choice of tickets from the opening on
+    pub look_after_claim: bool,
 }
 
 impl Default for PoolConfig {
@@ -154,10 +164,13 @@ impl Default for PoolConfig {
             look_check_keep: LOOK_CHECK,
             look_points: LOOK_POINTS,
             look_z: LOOK_Z,
+            look_confirm: 0,
+            look_confirm_points: 0.0,
             playout_slots: 0,
             frozen_best: false,
             play_proven: false,
             look_trains_below: 0,
+            look_after_claim: false,
         }
     }
 }
@@ -189,7 +202,13 @@ impl PoolConfig {
             if !plain {
                 return Err("the look-ahead plays self-play".into());
             }
-            let most = (4 * LOOK_WORLDS).max(2 * LOOK_CHECK).max(2 * self.look_check_keep);
+            let most = (4 * LOOK_WORLDS)
+                .max(2 * LOOK_CHECK)
+                .max(2 * self.look_check_keep)
+                .max(2 * self.look_confirm);
+            if self.look_confirm == 1 || !self.look_confirm_points.is_finite() || self.look_confirm_points < 0.0 {
+                return Err("the look-ahead: a second check of 2 worlds or more, by 0 points or more".into());
+            }
             if !self.look_z.is_finite() || self.look_z < 0.0 {
                 return Err("the look-ahead: standard errors of 0 or more".into());
             }
@@ -202,11 +221,17 @@ impl PoolConfig {
                 ));
             }
         }
+        if self.look_confirm > 0 && !self.lookahead {
+            return Err("checking the proven move again is the look-ahead's".into());
+        }
         if self.play_proven && !self.lookahead {
             return Err("playing the proven move is the look-ahead's".into());
         }
         if self.look_trains_below > 0 && !self.lookahead {
             return Err("looking late in a game is the look-ahead's".into());
+        }
+        if self.look_after_claim && (!self.lookahead || self.look_trains_below > 0) {
+            return Err("looking from the first claim is the look-ahead's, without `look_trains_below`".into());
         }
         if self.frozen_best && !self.frozen() {
             return Err("the best move is the frozen network's".into());
@@ -252,6 +277,16 @@ fn play_rng(seed: u64, unit: u64, round: u64) -> Xoshiro {
 /// The draw of a self-play game's table.
 fn variant_rng(seed: u64, unit: u64, round: u64) -> Xoshiro {
     deal_rng(seed ^ 0x5851_F42D_4C95_7F2D, unit, round)
+}
+
+/// Whether the look-ahead may look at the decision of `s` at this moment of its game (a choice of
+/// tickets when `keep`), before the share of the decisions it looks at is drawn:
+/// `look_trains_below`, only once some seat is down to fewer trains; `look_after_claim`, a decision
+/// other than a choice of tickets only once some route on the board is claimed.
+fn may_look(cfg: &PoolConfig, s: &State, keep: bool) -> bool {
+    let late = cfg.look_trains_below == 0 || (0..s.n()).any(|q| s.trains[q] < cfg.look_trains_below);
+    let claimed = !cfg.look_after_claim || s.route_owner.iter().any(|&o| o != NONE);
+    late && (keep || claimed)
 }
 
 /// Game `round` of slot `index`. With duplicate deals the slot's randomness after the deal (`rng`) is
@@ -384,8 +419,10 @@ struct Pending {
     table: Vec<f32>,
     /// the copies of each option
     worlds: usize,
-    /// the look-ahead: 0 a look, 1 its check
+    /// the look-ahead: 0 a look, 1 its check, 2 the check again (`PoolConfig::look_confirm`)
     stage: u8,
+    /// stage 2: the proven move's mean lead in the check, by which its lesson is weighed
+    lead: f32,
     /// the decision's own record (`Slot::records`), which keeps the look's copies
     game_rec: Option<usize>,
 }
@@ -443,6 +480,8 @@ struct Slot {
     look_played: u64,
     keep_checked: u64,
     keep_proven: u64,
+    confirm_tried: u64,
+    confirm_lead: f64,
 }
 
 /// A row of this step: a game's decision, or a copy's.
@@ -493,6 +532,10 @@ pub struct PoolStats {
     /// the checks of a choice of tickets, and those that proved their set
     pub keep_checked: u64,
     pub keep_proven: u64,
+    /// the proven moves checked again (`look_confirm`), and the sum of their mean leads there: fresh
+    /// worlds, so the mean lead is what a proven move is worth. The lessons among them: `look_proven`
+    pub confirm_tried: u64,
+    pub confirm_lead: f64,
 }
 
 impl Pool {
@@ -535,6 +578,8 @@ impl Pool {
                 look_played: 0,
                 keep_checked: 0,
                 keep_proven: 0,
+                confirm_tried: 0,
+                confirm_lead: 0.0,
             });
         }
         Pool {
@@ -752,6 +797,8 @@ impl Pool {
             st.look_played += s.look_played;
             st.keep_checked += s.keep_checked;
             st.keep_proven += s.keep_proven;
+            st.confirm_tried += s.confirm_tried;
+            st.confirm_lead += s.confirm_lead;
         }
         st.moves_per_game = moves as f64 / st.games_finished.max(1) as f64;
         st.playouts = self.playouts_done;
@@ -781,20 +828,39 @@ fn advance(
             let wait = slot.pending.take().expect("a decision waits");
             let mut action = wait.action;
             if wait.kind == Kind::Look {
-                if let Some(i) = wait.game_rec {
+                if let (Some(i), true) = (wait.game_rec, wait.stage < 2) {
                     keep_copies(&mut slot.records[i], &wait.options, &wait.table, wait.worlds);
                 }
+                // stage 1: the check's lead; stage 2: the second check's
+                let lead = look_lead(&wait.table, wait.worlds);
+                let proven = match wait.stage {
+                    0 => false,
+                    1 => look_better_z(&wait.table, wait.worlds, cfg.look_points, cfg.look_z),
+                    _ => {
+                        slot.confirm_tried += 1;
+                        slot.confirm_lead += lead as f64;
+                        look_better_z(&wait.table, wait.worlds, cfg.look_confirm_points, 0.0)
+                    }
+                };
                 if wait.stage == 0 {
                     let mean = |k: usize| wait.sum[k] / wait.count[k].max(1) as f32;
                     let best = (1..wait.options.len())
                         .max_by(|&a, &b| mean(a).total_cmp(&mean(b)))
                         .filter(|&b| mean(b) > mean(0));
                     if let Some(best) = best {
-                        if look_check_start(map, cfg, slot, wait, best, room, line) {
+                        let keep = slot.game.phase == Phase::Keep;
+                        let worlds = if keep { cfg.look_check_keep } else { LOOK_CHECK };
+                        if look_again(map, slot, wait, best, worlds, room, line) {
+                            slot.look_checked += 1;
+                            slot.keep_checked += keep as u64;
                             return; // the check's copies are on their way
                         }
                     }
-                } else if look_better_z(&wait.table, wait.worlds, cfg.look_points, cfg.look_z) {
+                } else if proven && wait.stage == 1 && cfg.look_confirm > 0 {
+                    if look_again(map, slot, Pending { lead, ..wait }, 1, cfg.look_confirm, room, line) {
+                        return; // the second check's copies are on their way
+                    }
+                } else if proven {
                     if cfg.play_proven {
                         // the proven move played in place of the network's
                         action = wait.options[1];
@@ -807,7 +873,7 @@ fn advance(
                         slot.look_played += 1;
                     }
                     let mut r = wait.record;
-                    let lead = look_lead(&wait.table, wait.worlds);
+                    let lead = if wait.stage == 2 { wait.lead } else { lead };
                     r.policy = proven_lesson(map, &wait.legal, &wait.logits, wait.options[0], wait.options[1], lead);
                     slot.records.push(r);
                     slot.ticket_lessons += 1;
@@ -861,10 +927,7 @@ fn advance(
             };
             let keep = slot.game.phase == Phase::Keep;
             let share = (LOOK_SHARE * 2.0 / slot.game.n() as f32) as f64;
-            // `look_trains_below`: only once some seat is down to fewer trains
-            let late =
-                cfg.look_trains_below == 0 || (0..slot.game.n()).any(|q| slot.game.trains[q] < cfg.look_trains_below);
-            let look = (cfg.lookahead && kept && late && (keep || slot.rng.unit() < share))
+            let look = (cfg.lookahead && kept && may_look(cfg, &slot.game, keep) && (keep || slot.rng.unit() < share))
                 .then(|| options_by(map, &ask.legal, &lg, true));
             let mut game_rec = None;
             if let (true, Some(policy)) = (kept, target) {
@@ -1183,6 +1246,7 @@ fn ticket_playouts(
         table: Vec::new(),
         worlds: TICKET_COPIES,
         stage: 0,
+        lead: 0.0,
         game_rec: None,
     });
     true
@@ -1238,6 +1302,7 @@ fn look_start(
         table,
         worlds: LOOK_WORLDS,
         stage: 0,
+        lead: 0.0,
         game_rec,
     };
     slot.fresh_queue = queued;
@@ -1246,21 +1311,19 @@ fn look_start(
     true
 }
 
-/// The look's best other option `best` goes again with the first choice into fresh worlds; the game
-/// waits for them (or joins the queue: true), past the queue it goes on without a lesson.
-#[allow(clippy::too_many_arguments)]
-fn look_check_start(
+/// The option `best` goes again with the first choice into `worlds` fresh worlds, the next stage: the
+/// look's best other option into its check, the move the check proved into the second. The game waits
+/// for them (or joins the queue: true), past the queue it goes on without a lesson.
+fn look_again(
     map: &Map,
-    cfg: &PoolConfig,
     slot: &mut Slot,
     wait: Pending,
     best: usize,
+    worlds: usize,
     room: &AtomicUsize,
     line: &AtomicUsize,
 ) -> bool {
     let options = vec![wait.options[0], wait.options[best]];
-    let keep = slot.game.phase == Phase::Keep;
-    let worlds = if keep { cfg.look_check_keep } else { LOOK_CHECK };
     let need = options.len() * worlds;
     let now = reserve(room, need);
     let queued = !now && reserve(line, 1);
@@ -1272,8 +1335,6 @@ fn look_check_start(
         slot.spawn = copies(map, &slot.game, &options, worlds, &mut slot.rng);
     }
     slot.fresh_queue = queued;
-    slot.look_checked += 1;
-    slot.keep_checked += keep as u64;
     slot.pending = Some(Pending {
         options,
         sum: vec![0.0; 2],
@@ -1281,7 +1342,7 @@ fn look_check_start(
         left: need,
         table: vec![f32::NAN; need],
         worlds,
-        stage: 1,
+        stage: wait.stage + 1,
         ..wait
     });
     true
@@ -1905,6 +1966,119 @@ mod tests {
     }
 
     #[test]
+    fn a_proven_move_is_a_lesson_only_when_the_second_check_agrees() {
+        let map = Map::usa();
+        let cfg = PoolConfig {
+            games: 6,
+            seed: 33,
+            tables: vec![2],
+            lookahead: true,
+            look_points: 0.5,
+            look_z: 0.0,
+            look_confirm: 40,
+            look_confirm_points: 2.0,
+            play_proven: true,
+            playout_slots: 512,
+            ..Default::default()
+        };
+        assert!(cfg.check().is_ok());
+        let mut pool = Pool::new(map, cfg.clone());
+        // every second check as it comes back complete: the decision and its verdict by the table itself
+        let mut seen: Vec<(u64, u16, u16, bool)> = Vec::new();
+        let mut leads = 0.0f64;
+        let records = play(&mut pool, 12, |p| {
+            for w in p.slots.iter().filter_map(|s| s.pending.as_ref()) {
+                if w.stage != 2 {
+                    assert_eq!(w.lead, 0.0, "a lead kept for the second check alone");
+                    continue;
+                }
+                assert_eq!((w.options.len(), w.worlds, w.table.len()), (2, 40, 80));
+                assert!(w.lead >= 0.5, "only a move the first check proved: {}", w.lead);
+                if w.left == 0 {
+                    let mean = (0..40).map(|j| w.table[40 + j] - w.table[j]).sum::<f32>() / 40.0;
+                    seen.push((w.record.game, w.record.moves, w.options[1], mean >= 2.0));
+                    leads += mean as f64;
+                }
+            }
+        });
+        let st = pool.stats();
+        let held = seen.iter().filter(|x| x.3).count();
+        assert!(
+            held > 0 && held < seen.len(),
+            "some agree, some do not: {held} of {}",
+            seen.len()
+        );
+        assert_eq!(
+            st.confirm_tried as usize,
+            seen.len(),
+            "every second check counted: {st:?}"
+        );
+        assert!((st.confirm_lead - leads).abs() < 1e-2, "{} {leads}", st.confirm_lead);
+        assert_eq!((st.look_proven, st.look_played), (held as u64, held as u64), "{st:?}");
+        assert_eq!(st.ticket_lessons, st.look_proven);
+        // on the records: a lesson and the move played where both checks agree, neither where the second does not
+        for r in records.iter().filter(|r| r.lesson == 1) {
+            let g = seen
+                .iter()
+                .find(|x| (x.0, x.1) == (r.game, r.moves))
+                .expect("its second check");
+            assert!(g.3, "a lesson the second check did not hold");
+            // weighed by the first check's lead, as without the second
+            let own = records
+                .iter()
+                .find(|o| o.lesson == 0 && o.game == r.game && o.moves == r.moves)
+                .expect("the decision's own record");
+            let w = own.look_table.len() / own.look.len();
+            let o = own.look.iter().position(|&a| a == g.2).expect("the move that held");
+            let first = (LOOK_WORLDS..w)
+                .map(|j| own.look_table[o * w + j] - own.look_table[j])
+                .sum::<f32>()
+                / LOOK_CHECK as f32;
+            let (x, y) = (r.policy[g.2 as usize], r.policy[own.look[0] as usize]);
+            let part = (0.5 + 0.01 * first).clamp(0.5, 0.8);
+            assert!(
+                (x / (x + y) - part).abs() < 1e-4,
+                "{} of a lead of {first}",
+                x / (x + y)
+            );
+        }
+        for r in records.iter().filter(|r| r.lesson == 0 && !r.look.is_empty()) {
+            let w = r.look_table.len() / r.look.len();
+            assert!(
+                w == LOOK_WORLDS || w == LOOK_WORLDS + LOOK_CHECK,
+                "the second check's copies are not kept: {w}"
+            );
+            let mine = seen.iter().find(|x| (x.0, x.1) == (r.game, r.moves));
+            assert_eq!(r.forced == 1, mine.is_some_and(|x| x.3), "played only when it held");
+            if r.forced == 1 {
+                assert_eq!(r.policy[mine.unwrap().2 as usize], 1.0, "the move that held");
+            }
+        }
+        let bad = [
+            PoolConfig {
+                look_confirm: 1,
+                ..cfg.clone()
+            },
+            PoolConfig {
+                look_confirm_points: -1.0,
+                ..cfg.clone()
+            },
+            PoolConfig {
+                look_confirm: 300,
+                ..cfg.clone()
+            },
+            PoolConfig {
+                lookahead: false,
+                play_proven: false,
+                ..cfg
+            },
+        ];
+        for b in bad {
+            assert!(b.check().is_err(), "{b:?}");
+        }
+    }
+
+    #[test]
     fn the_look_ahead_looks_only_once_a_seat_is_down_to_fewer_trains() {
         let map = Map::usa();
         let below = 25u8;
@@ -1942,6 +2116,81 @@ mod tests {
                 .any(|r| r.lesson == 0 && fewest(r) >= below && r.obs.legal.iter().filter(|&&x| x > 0).count() > 1),
             "the early positions are played, not looked at"
         );
+        let plain = PoolConfig {
+            lookahead: false,
+            ..cfg
+        };
+        assert!(plain.check().is_err(), "a look-ahead's setting");
+    }
+
+    #[test]
+    fn the_look_ahead_looks_from_the_first_claim_on_and_at_every_choice_of_tickets() {
+        let map = Map::usa();
+        let keep_all = map.keep_action(7);
+        let cfg = PoolConfig {
+            games: 6,
+            seed: 35,
+            tables: vec![2, 3],
+            lookahead: true,
+            look_after_claim: true,
+            playout_slots: 512,
+            ..Default::default()
+        };
+        assert!(cfg.check().is_ok());
+        let mut pool = Pool::new(map, cfg.clone());
+        let records = play(&mut pool, 10, |_| {});
+        // a route of the position claimed: its "owner: none" input is off (crate::obs, ROUTE_F)
+        let claimed = |r: &Record| {
+            (0..r.obs.routes.len() / crate::obs::ROUTE_F).any(|k| r.obs.routes[k * crate::obs::ROUTE_F] < 0.5)
+        };
+        // a choice of tickets: keeping all three is one of its moves
+        let tickets = |r: &Record| r.obs.legal[keep_all] == 1;
+        let looked: Vec<&Record> = records.iter().filter(|r| !r.look.is_empty()).collect();
+        assert!(
+            looked.iter().any(|r| tickets(r) && !claimed(r)),
+            "a choice of tickets looked at on an empty board (the opening)"
+        );
+        assert!(looked.iter().any(|r| !tickets(r)), "other decisions looked at too");
+        for r in &looked {
+            assert!(
+                tickets(r) || claimed(r),
+                "a look at an empty board, not at a choice of tickets"
+            );
+        }
+        let before: Vec<&Record> = records
+            .iter()
+            .filter(|r| {
+                r.lesson == 0 && !claimed(r) && !tickets(r) && r.obs.legal.iter().filter(|&&x| x > 0).count() > 1
+            })
+            .collect();
+        assert!(!before.is_empty(), "decisions before the first claim");
+        assert!(
+            before.iter().all(|r| r.look.is_empty()),
+            "the moves before the first claim are played, not looked at"
+        );
+        // the rule itself, on a board before and after its first claim
+        let mut s = State::new(map, 3, &mut Xoshiro::new(7));
+        assert!(s.route_owner.iter().all(|&o| o == NONE), "an empty board");
+        assert!(may_look(&cfg, &s, true), "a choice of tickets on an empty board");
+        assert!(
+            !may_look(&cfg, &s, false),
+            "another decision on an empty board: not yet"
+        );
+        let off = PoolConfig {
+            look_after_claim: false,
+            ..cfg.clone()
+        };
+        assert!(may_look(&off, &s, false), "without the rule: at any moment");
+        s.route_owner[map.routes.len() - 1] = 2;
+        assert!(
+            may_look(&cfg, &s, false) && may_look(&cfg, &s, true),
+            "a route claimed, by any seat"
+        );
+        let both = PoolConfig {
+            look_trains_below: 25,
+            ..cfg.clone()
+        };
+        assert!(both.check().is_err(), "one moment the look-ahead starts at");
         let plain = PoolConfig {
             lookahead: false,
             ..cfg

@@ -275,7 +275,7 @@ def test_the_static_charts_need_nothing_from_elsewhere(root, tmp_path):
         assert re.findall(r"https?://[^\s\"']+", text) == ["http://www.w3.org/2000/svg"]
 
 
-def test_two_runs_are_drawn_in_the_same_charts(tmp_path):
+def test_two_runs_are_drawn_in_the_same_charts(tmp_path, monkeypatch):
     for name, won, lines in (("small", 0.4, 3), ("large", 0.6, 400)):
         five = tmp_path / name / "phase05"
         five.mkdir(parents=True)
@@ -284,10 +284,17 @@ def test_two_runs_are_drawn_in_the_same_charts(tmp_path):
         (tmp_path / name / "elo.json").write_text(json.dumps({"games": 400, "players": {
             "ticket builder": {"elo": 0, "lo": 0, "hi": 0}, "phase 5": {"elo": 1000 * won, "lo": 1000 * won - 20, "hi": 1000 * won + 20}}}))
     written = export.write_together([tmp_path / "small", tmp_path / "large"], ["small network", "large network"], tmp_path / "out")
-    assert {p.name for p in written} == {"curriculum-elo.svg", "phase05-vs-card-hoarder.svg"}, "only what both runs have"
+    assert {p.name for p in written} == {"curriculum-elo.svg", "phase05-vs-card-hoarder.svg"}, "only the charts both runs have data for"
     for path in written:
         text = path.read_text(encoding="utf-8")
         assert "small network" in text and "large network" in text and text.startswith("<svg")
+    ten = tmp_path / "large" / "phase10"  # a phase only the second run has: drawn alone, in that run's colour
+    ten.mkdir()
+    write_lines(ten / "log.jsonl", [{"at": at(0), "by": "trainer", "event": "start", "step": 0}] + [train(k + 1, 10 * (k + 1), 10, league={f"phase 9@{t}": pool(0.3) for t in (2, 3, 4, 5)}) for k in range(3)])
+    monkeypatch.setitem(export.TOGETHER, 10, (("vs-phase-9", 0),))
+    export.write_together([tmp_path / "small", tmp_path / "large"], ["small network", "large network"], tmp_path / "more")
+    alone = (tmp_path / "more" / "phase10-vs-phase-9.svg").read_text(encoding="utf-8")
+    assert "large network" in alone and "small network" not in alone
     views = [data.load(tmp_path / n)["views"]["5"] for n in ("small", "large")]
     both, view = export.together([chart(v, "vs-card-hoarder") for v in views], views, ["a", "b"], 0)
     assert [len(s["points"]) for s in both["series"]] == [3, export.POINTS] and [s["color"] for s in both["series"]] == [0, 1]

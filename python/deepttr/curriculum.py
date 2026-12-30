@@ -1,8 +1,11 @@
-"""The nine phases of the network's training, run in order.
+"""The phases of the network's training, run in order.
 
 usage: python -m deepttr.curriculum RUN_ROOT [--phases 1-9] [--devices cuda:0,cuda:1] [--measure-device cuda:1]
                                     [--width 512 --depth 12 --heads 8]
                                     [--check STEPS]
+
+The training is phases 1 to 9. Phase 10 went on from the large network's phase 9 for another 4.4 million
+games and brought no gain on the rating scale (docs/training.md); it runs only when asked for, --phases 10.
 
 Each phase is a recipe (deepttr/recipes/phaseNN.toml): what it trains, how, against whom, and when it
 ends. Phase N runs in RUN_ROOT/phaseNN - the trainer and its workers, and beside them the measures of
@@ -50,7 +53,7 @@ from pathlib import Path
 from deepttr.measure import goal, read_lines
 
 TABLES = (2, 3, 4, 5)
-PHASES = 9
+PHASES = 9  # the phases a run has unless --phases says otherwise
 RECIPES = Path(__file__).resolve().parent / "recipes"
 PLACES_GAMES = 120  # games a table of the measure that sets a championship's places
 POLL = 60.0  # seconds between two looks at a phase under way

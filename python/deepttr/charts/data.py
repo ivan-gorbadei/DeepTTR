@@ -59,6 +59,7 @@ CHARTS = {
     7: ("plateau", "elo", "vs", "score", "table_tickets", "width", "memorize"),
     8: ("plateau", "elo", "vs", "score", "table_tickets", "width", "memorize"),
     9: ("plateau", "elo", "vs", "score", "table_tickets", "width", "memorize"),
+    10: ("plateau", "elo", "vs", "score", "table_tickets", "width", "memorize"),
 }
 OTHER = ("built", "tickets", "plateau", "score")  # a phase the table does not name
 NONE_YET = "no training lines yet"

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "deepttr"
-version = "0.3.0"
+version = "0.4.0"
 description = "A neural network that plays Ticket to Ride (USA map): rules engine, network and its training, matches, ratings, a play server"
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -1,11 +1,13 @@
 # Training
 
 Two networks were trained, a small one and a large one, each from random weights by the same nine
-phases. The small network has 6 layers of width 256, 4 attention heads and 7,579,254 parameters; the
-large one, the published network, has 12 layers of width 512, 8 heads and 48,883,898. Each phase
-teaches one skill, starts from the network the phase before it ended with, and ends by a rule on a
-measure of that skill. The recipes of the phases are in `python/deepttr/recipes`, one file a phase,
-and one command runs them in order:
+phases. The large one then trained on in a tenth, which brought no gain on the rating scale
+([below](#10-looking-from-the-first-route-on)). The small network has 6 layers of width 256, 4
+attention heads and 7,579,254 parameters; the large one, the published network, has 12 layers of
+width 512, 8 heads and 48,883,898. Each phase teaches one skill, starts from the network the phase
+before it ended with, and ends by a rule on a measure of that skill or on the games played. The
+recipes of the phases are in `python/deepttr/recipes`, one file a phase, and one command runs the
+nine in order:
 
 ```sh
 python -m deepttr.curriculum runs/small
@@ -16,10 +18,12 @@ The run's folder gets a folder for each phase: the trainer's log, the networks i
 steps, the measures of their strength, and the phase's record once it ends. A file `STOP` in the
 folder of the phase under way stops the run, its network saved, and the same command goes on from
 where it stopped. A phase uses every CUDA card of the machine, a worker playing games on each and
-the trainer on the first; without one it runs on Apple's MPS or on the CPU, far more slowly.
-`--check 200` trains every phase for 200 steps only, a test of the recipes. The trainer of the large
-network holds about 52 GB of its card, beside the worker that plays on the same one. Where the two
-together run out of memory, `DEEPTTR_WORKER0_GIB` holds that worker to so many GiB.
+the trainer on the first; without one it runs on Apple's MPS or on the CPU, far more slowly. The
+tenth phase runs only when asked for: the same command with `--phases 10`, on the folder of a
+finished run. `--check 200` trains every phase for 200 steps only, a test of the recipes. The
+trainer of the large network holds about 52 GB of its card, beside the worker that plays on the same
+one. Where the two together run out of memory, `DEEPTTR_WORKER0_GIB` holds that worker to so many
+GiB.
 
 The charts of every phase are on a local page while the run goes on and after it:
 
@@ -48,6 +52,7 @@ x axis is the training games of the phase, the league's included.
 | 7 | 2,004,292 | 2,017,297 | the same | 65.5 %, 72.6 % | 68.1 %, 71.7 % |
 | 8 | 2,016,438 | 2,000,615 | the same | 43.5 %, 50.0 % | 42.6 %, 48.5 % |
 | 9 | 3,444,506 | 3,454,680 | the same | 44.7 %, 47.8 % | 43.4 %, 46.2 % |
+| 10 | not run | 4,409,014 | the same | not run | 37.0 %, 37.7 % |
 
 The start of phase 1 is its first training line, which the large network reached after fewer games.
 From phase 5 on each network meets its own earlier phases, so those shares compare a network with its
@@ -163,13 +168,36 @@ The phase's first 58,825 steps asked for ten points and two standard errors at a
 and its next 14,002 for five points at every table; its recipe has the settings it runs with now.
 New in this phase, the look-ahead's game goes on with the move proven better, not with the move the
 network drew. That move is not the network's own, so neither its policy nor its critic learns from
-it; they learn from the moves after it. The phase has no end rule. The small network's was stopped
-after 3.44 million training games, and the large one's at the same number. At the end, at a table of
-two, the small network took 3.6 tickets a game and built 3.1, the large one 3.8 and 3.3.
+it; they learn from the moves after it. The small network's phase was stopped by hand after
+3,444,506 training games, and that number is the recipe's end rule, by which the large network's
+phase ended. At the end, at a table of two, the small network took 3.6 tickets a game and built 3.1,
+the large one 3.8 and 3.3.
 
 ![The goal against the ends of phases 5 to 8](img/training/phase09-plateau.svg)
 
 ![Tickets taken a game at a table of two](img/training/phase09-tickets2.svg)
+
+### 10. Looking from the first route on
+
+The large network alone, from the end of its phase 9, against the ends of phases 6, 7, 8 and 9. The
+look-ahead teacher now works through the whole game: at every choice of tickets from the opening on,
+and at a tenth of the other decisions (fewer at the larger tables) once any player has claimed a
+route. An option still has to lead by seven points in the 24 fresh worlds. From step 290,874 it also
+had to hold in 72 further worlds, by two points. The reason was noise: from 446 checks of this phase
+about three lessons in ten were estimated to be no better than the move they replaced, against one
+in ten at the end of phase 9. The phase has no end rule and was stopped by hand after 479,131 steps
+and 4,409,014 training games.
+
+It did not make the network stronger on the rating scale. The goal, the share of first places
+against its league by a sample of the policy, stood at 36.3 % on average until the second check came
+in and rose slowly after it, to 37.8 % over the last 90,000 steps. So lessons with less noise still
+taught the network something. The gain is largest against the end of phase 9, the network it started
+from, 29 % for 27 %, and smallest against the end of phase 6, 46 % for 45 %; by its first choice at
+a table of two, which is how the ratings are played, it does not show. At that table it took 3.7
+tickets a game and built 3.3, as phase 9's end did. The matches of its end are in the
+[README](../README.md#more-of-the-same-stops-paying).
+
+![The goal against the ends of phases 6 to 9](img/training/phase10-plateau.svg)
 
 ## Ratings
 

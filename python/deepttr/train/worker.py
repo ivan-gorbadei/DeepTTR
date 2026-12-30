@@ -107,7 +107,8 @@ def make_pool(p: Pool, cfg: TrainConfig, seed: int):
         kw.update(frozen=True, frozen_best=cfg.frozen_best)
     if p.look:
         kw.update(lookahead=True, look_points=cfg.look_points, look_z=cfg.look_z, play_proven=cfg.play_proven,
-                  look_trains_below=cfg.look_trains_below)
+                  look_trains_below=cfg.look_trains_below, look_after_claim=cfg.look_after_claim,
+                  look_confirm=cfg.look_confirm, look_confirm_points=cfg.look_confirm_points)
     if p.slots:
         kw["playout_slots"] = p.slots
     return engine.SelfPlay(**kw)

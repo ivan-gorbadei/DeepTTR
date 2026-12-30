@@ -191,7 +191,7 @@ def handler(runs: list[tuple[str, Run]], prefs: Preferences | None = None):
 def main() -> None:
     ap = argparse.ArgumentParser(description="The chart page of a training run, or of several, in a browser.")
     ap.add_argument("runs", nargs="+", metavar="RUN",
-                    help="a run's folder (phase01 .. phase09 and elo.json), or NAME=FOLDER; with several, the page has a menu of them")
+                    help="a run's folder (phase01 .. phase10 and elo.json), or NAME=FOLDER; with several, the page has a menu of them")
     ap.add_argument("--port", type=int, default=8090)
     ap.add_argument("--host", default="127.0.0.1", help="the address to listen on; 0.0.0.0: every address of the machine")
     ap.add_argument("--prefs-device", default="cpu", help="where Explain Skills' network works (e.g. cuda:1)")

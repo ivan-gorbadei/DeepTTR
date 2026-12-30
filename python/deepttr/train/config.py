@@ -71,6 +71,11 @@ class TrainConfig:
     look_tables: tuple[int, ...] = ()  # the tables of the look-ahead's games; none: the run's tables
     look_points: float = 3.0  # the lead in points over the first choice a move keeps in the check to be a lesson
     look_z: float = 2.0  # and the standard errors the lead must have there (the engine's `look_z`); 0: the points alone
+    # a move the check proved is played once more against the first choice, in this many further fresh worlds
+    # (the engine's `look_confirm`), and is a lesson only if it still leads there by `look_confirm_points`
+    # on average; 0: the check is enough
+    look_confirm: int = 0
+    look_confirm_points: float = 0.0
     # the look-ahead's game goes on with the move its check proved better (the engine's `play_proven`):
     # not the network's own move, neither its policy nor its critic learns from it (`forced` 1); the
     # moves after it they do
@@ -78,6 +83,10 @@ class TrainConfig:
     # the look-ahead looks at a decision only once some seat holds fewer trains than this (the engine's
     # `look_trains_below`): 25 of 45, the last third of a game; 0 at any moment
     look_trains_below: int = 0
+    # the look-ahead looks at a decision other than a choice of tickets only once some route on the board
+    # is claimed, by any seat, and at every choice of tickets from the opening on (the engine's
+    # `look_after_claim`); not with look_trains_below
+    look_after_claim: bool = False
 
     # the network and its training
     outcome_heads: str = "tokens"  # what the value, score and critic heads read: "global" or "tokens"
@@ -139,8 +148,13 @@ class TrainConfig:
         need(not self.play_proven or self.lookahead, "play_proven with the look-ahead")
         need(0 <= self.look_trains_below <= 45 and (not self.look_trains_below or self.lookahead),
              "look_trains_below: 0 to 45, with the look-ahead")
+        need(not self.look_after_claim or (self.lookahead and not self.look_trains_below),
+             "look_after_claim with the look-ahead, not with look_trains_below")
         need(self.look_points > 0, "look_points above 0")
         need(self.look_z >= 0, "look_z of 0 or more")
+        need(self.look_confirm == 0 or (self.lookahead and self.look_confirm >= 2), "look_confirm: 0, or 2 or more with the look-ahead")
+        need(self.look_confirm_points >= 0 and (self.look_confirm or not self.look_confirm_points),
+             "look_confirm_points of 0 or more, with look_confirm")
         need(not self.frozen_best or any(not o.bot for o in self.league), "frozen_best with a network in the league")
         need(not self.places_follow or any(not o.bot for o in self.league), "places_follow with a network in the league")
         need((self.price_step > 0) == (self.price_steps > 0), "price_step and price_steps together")

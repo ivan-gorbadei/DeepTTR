@@ -613,12 +613,16 @@ impl Lookahead {
 /// set of ways for all the open tickets. `look_check_keep`: the fresh worlds of the look-ahead's check
 /// of a choice of tickets (24, as any other check's, unless given). `look_points`: the lead in points
 /// over the first choice a move must keep in the check to be a lesson (3 unless given); `look_z`: the
-/// standard errors the lead must also have (2 unless given; 0: the points alone). `playout_slots`: the
-/// copies under way at most. `frozen_best`: the frozen network plays its best move (as
+/// standard errors the lead must also have (2 unless given; 0: the points alone). `look_confirm`: a move
+/// the check proved goes with the first choice into this many further fresh worlds, and is a lesson only
+/// when it leads there by `look_confirm_points` on average (0: the check is enough); the stats'
+/// `confirm_tried` counts these second checks, `confirm_lead` is the sum of their mean leads.
+/// `playout_slots`: the copies under way at most. `frozen_best`: the frozen network plays its best move (as
 /// `Arena.best_move`), not its first choice. `play_proven`: the game goes on with the move the
 /// look-ahead's check proved better, not the move the network drew (`forced` 1, the stats'
 /// `look_played`); `look_trains_below`: the look-ahead looks only once a seat holds fewer trains than
-/// this (0: at any moment).
+/// this (0: at any moment); `look_after_claim`: at a decision other than a choice of tickets only once
+/// some route on the board is claimed, at every choice of tickets from the opening on.
 #[pyclass]
 struct SelfPlay {
     pool: Pool,
@@ -631,7 +635,7 @@ impl SelfPlay {
     #[pyo3(signature = (games, players=2, tables=None, rules=None, seed=1, threads=0, bot=None, frozen=false,
         teacher=false, joint_paths=false, ticket_playouts=false, lookahead=false, look_check_keep=LOOK_CHECK,
         look_points=LOOK_POINTS, look_z=LOOK_Z, playout_slots=0, frozen_best=false, play_proven=false,
-        look_trains_below=0))]
+        look_trains_below=0, look_after_claim=false, look_confirm=0, look_confirm_points=0.0))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         games: usize,
@@ -653,6 +657,9 @@ impl SelfPlay {
         frozen_best: bool,
         play_proven: bool,
         look_trains_below: u8,
+        look_after_claim: bool,
+        look_confirm: usize,
+        look_confirm_points: f32,
     ) -> PyResult<Self> {
         let opponents = match (bot, frozen) {
             (Some(_), true) => return Err(PyValueError::new_err("the other seats: a bot or a frozen network")),
@@ -676,10 +683,13 @@ impl SelfPlay {
             look_check_keep,
             look_points,
             look_z,
+            look_confirm,
+            look_confirm_points,
             playout_slots,
             frozen_best,
             play_proven,
             look_trains_below,
+            look_after_claim,
         };
         cfg.check().map_err(PyValueError::new_err)?;
         let threads = rayon::ThreadPoolBuilder::new()
@@ -819,6 +829,8 @@ impl SelfPlay {
         d.set_item("look_played", st.look_played)?;
         d.set_item("keep_checked", st.keep_checked)?;
         d.set_item("keep_proven", st.keep_proven)?;
+        d.set_item("confirm_tried", st.confirm_tried)?;
+        d.set_item("confirm_lead", st.confirm_lead)?;
         Ok(d)
     }
 }

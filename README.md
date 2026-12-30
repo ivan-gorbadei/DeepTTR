@@ -95,8 +95,8 @@ the CPU. With an NVIDIA card, use this line in its place, with the index that
 ## The network
 
 The network was built in two sizes and both were trained from random weights by the same recipes.
-The large one plays somewhat stronger: after the last phase it stands 47 Elo points above the small
-one and wins 59 % of their games at a table of two. It is the network the play server uses; the
+The large one plays somewhat stronger: after phase 9 it stands 44 Elo points above the small one
+and wins 59 % of their games at a table of two. It is the network the play server uses; the
 small one comes with the package too.
 
 | | Small network | Large network |
@@ -107,7 +107,7 @@ small one comes with the package too.
 | MLP | 1,024 | 2,048 |
 | Parameters | 7,579,254 | 48,883,898 |
 | Games of training | 12.8 million | 12.1 million |
-| Elo after the last phase | +1210 | **+1257** |
+| Elo after phase 9 | +1182 | **+1226** |
 
 ![The network: 209 tokens of seven kinds, twelve transformer layers whose attention is biased by the relations of the map, and the outputs read from the tokens they are about](docs/img/network.svg)
 
@@ -158,15 +158,15 @@ of games the network wins against it at that table size when the phase starts: i
 opponents it loses to. Ratings come from duplicate matches fitted with a Bradley-Terry model
 ([docs/evaluation.md](docs/evaluation.md)).
 
-In the last two phases a share of the games belongs to the look-ahead teacher. In them every
-choice of tickets and up to a tenth of the other decisions are checked. The engine deals the
-hidden cards and tickets again, consistently with everything the seat has seen, and plays the
-network's first choice and its best alternatives out to the end of the game in eight such deals.
-An alternative that comes out ahead is tried again on 24 fresh deals, and becomes a lesson only if
-it is still better there: by ten points and two standard errors in phase 8, by seven points in
-phase 9 (its recipe gives the thresholds of its first 72,827 steps). The lessons distil the
-look-ahead into the policy. In phase 9 the look-ahead's game then goes on with the proven move, so
-the network also learns to play the positions that move leads to.
+In phases 8 and 9 a share of the games belongs to the look-ahead teacher. In them every choice of
+tickets and up to a tenth of the other decisions are checked. The engine deals the hidden cards and
+tickets again, consistently with everything the seat has seen, and plays the network's first choice
+and its best alternatives out to the end of the game in eight such deals. An alternative that comes
+out ahead is tried again on 24 fresh deals, and becomes a lesson only if it is still better there:
+by ten points and two standard errors in phase 8, by seven points in phase 9 (its recipe gives the
+thresholds of its first 72,827 steps). The lessons distil the look-ahead into the policy. In phase 9
+the look-ahead's game then goes on with the proven move, so the network also learns to play the
+positions that move leads to.
 
 This is a Monte Carlo search without a tree: the only branching is at the decision itself, and
 every line below it is a whole game played by the policy. The second phase used an earlier,
@@ -174,35 +174,41 @@ simpler form of the same idea to learn which tickets to keep: 32 playouts of eve
 choice that brought the most points from tickets became the lesson. No phase used a tree search.
 Against a person the play server runs the same two-stage look-ahead, within eight seconds a move.
 
-The recipes of the nine phases are in the repository, a file a phase.
+The large network then trained on in a tenth phase: 4.4 million more games against the ends of phases
+6 to 9, with the look-ahead working through the whole game and not in its last third only. It
+brought next to nothing. Its rating ended where phase 9 had left it, so the published network is that
+of phase 9, and the measures of the tenth phase are in [Results](#more-of-the-same-stops-paying).
+
+The recipes of the phases are in the repository, a file a phase.
 [docs/training.md](docs/training.md) has the charts of both runs, phase by phase, side by side.
 
 ## Results
 
-The ends of the nine phases of both networks and the two bots are on one Elo scale, from duplicate
+The ends of the phases of both networks and the two bots are on one Elo scale, from duplicate
 matches at a table of two, 400 games a pair, everyone by its first choice. The ticket builder is
-the anchor at 0, and the card hoarder stands at +520. The stronger network of each phase is in
+the anchor at 0, and the card hoarder stands at +517. The stronger network of each phase is in
 bold.
 
 | Phase | Small network | Large network | Advantage of the large network | Large network's wins in 400 games against the small one | Games, small | Games, large |
 |---|---|---|---|---|---|---|
-| 1 | **-287** | -366 | -79 | 158 | 0.69 M | 0.15 M |
-| 2 | +362 | **+390** | +28 | 206 | 0.35 M | 0.23 M |
-| 3 | +375 | **+408** | +33 | 226 | 0.15 M | 0.08 M |
-| 4 | +291 | **+456** | +165 | 279 | 0.11 M | 0.12 M |
-| 5 | **+602** | +583 | -19 | 187 | 2.01 M | 2.01 M |
-| 6 | +772 | **+842** | +70 | 253 | 2.00 M | 2.00 M |
-| 7 | +879 | **+1003** | +124 | 287 | 2.00 M | 2.02 M |
-| 8 | +1093 | **+1175** | +82 | 259 | 2.02 M | 2.00 M |
-| 9 | +1210 | **+1257** | +47 | 239 | 3.44 M | 3.45 M |
+| 1 | **-286** | -364 | -78 | 158 | 0.69 M | 0.15 M |
+| 2 | +360 | **+392** | +32 | 206 | 0.35 M | 0.23 M |
+| 3 | +374 | **+411** | +36 | 226 | 0.15 M | 0.08 M |
+| 4 | +290 | **+459** | +169 | 279 | 0.11 M | 0.12 M |
+| 5 | **+599** | +583 | -16 | 187 | 2.01 M | 2.01 M |
+| 6 | +765 | **+838** | +73 | 253 | 2.00 M | 2.00 M |
+| 7 | +868 | **+990** | +121 | 287 | 2.00 M | 2.02 M |
+| 8 | +1074 | **+1148** | +74 | 259 | 2.02 M | 2.00 M |
+| 9 | +1182 | **+1226** | +44 | 239 | 3.44 M | 3.45 M |
+| 10 | not run | +1227 | | | | 4.41 M |
 
 ![The rating of each phase's end, the small network and the large one](docs/img/training/curriculum-elo.svg)
 
 The 95 % interval of a rating is 22 to 33 points to each side. Phases 1 to 3 end when their skill is
 measured as learned, and the large network needed fewer games for each of them. Those phases and
 phase 4 learn under reduced scoring, so their order on the official rules says little; from phase 5
-on every phase is stronger than the one before. After phase 5 the two networks are level; from
-phase 6 on the large one leads.
+to phase 9 every phase is stronger than the one before. After phase 5 the two networks are level;
+from phase 6 on the large one leads.
 
 The two networks after phase 9 at every table size: 200 deals, each played from every seat, the
 large network in one seat and the small one in all the others. The utility is +1 for first place,
@@ -218,6 +224,27 @@ table.
 
 The large network is the stronger one at tables of two and three. At tables of four and five the
 two finish level: the interval holds zero.
+
+### More of the same stops paying
+
+Phase 10 was the longest of all, 4.4 million games, and the rating stayed where it was: +1226 before
+it, +1227 after it, each within 28 points. The look-ahead went on finding lessons and the network
+went on learning them. What it gained shows in direct play on the same deals, 1,500 of them at every
+table, each played from every seat:
+
+| Table | Games | Phase 10 against phase 9: first places | Utility (95 % interval) | Phase 10 against the small network | Phase 9 against the small network |
+|---|---|---|---|---|---|
+| 2 players | 3000 | 55.1 % | +0.101 (+0.069 to +0.134) | +0.228 | +0.181 |
+| 3 players | 4500 | 35.6 % | +0.065 (+0.044 to +0.086) | +0.138 | +0.095 |
+| 4 players | 6000 | 25.4 % | +0.021 (+0.004 to +0.038) | +0.049 | +0.057 |
+| 5 players | 7500 | 21.3 % | +0.030 (+0.015 to +0.044) | +0.040 | +0.030 |
+
+It beats the network it started from by a little, and other opponents hardly more often than that
+network did. During the training its share of first places rose from 26 to 29 % against the end of
+phase 9 and only from 45 to 46 % against the end of phase 6. After some twelve million games this
+network has little left to learn from this look-ahead.
+
+### Against the bots
 
 Against the bots, the network in one seat and the bot in all the others, 200 deals each played from
 every seat. Both bots are scripted players written for this project, with no network in them. The
@@ -301,7 +328,7 @@ data/maps/usa/     the board: cities, routes, tickets, city coordinates
 python/deepttr/    net.py (the network), look.py (the look-ahead), play.py (the duplicate match),
                    match.py, versus.py, elo.py (the rating scale), serve.py and web/ (the play
                    server), weights/ (the two networks), prefs.py (what Explain Skills reads),
-                   train/ (the trainer and its self-play workers), recipes/ (the nine phases),
+                   train/ (the trainer and its self-play workers), recipes/ (the phases),
                    curriculum.py (the phases in order), measure.py (the measures of strength),
                    championship.py (the ratings of a run), charts/ (the page of a run's measures)
 tests/             pytest; the engine's own tests run with cargo test -p deepttr-core in engine/
