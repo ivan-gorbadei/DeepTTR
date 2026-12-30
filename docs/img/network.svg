@@ -121,8 +121,8 @@ text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Ar
 <circle cx="709" cy="160" r="5" class="k-tickets"/>
 <text x="722" y="164" class="s" text-anchor="start">7 ways to keep tickets, from the ticket tokens</text>
 <rect x="690" y="200" width="286" height="56" rx="8" class="box"/>
-<text x="704" y="223" class="t" text-anchor="start">Value and final score of every seat</text>
-<text x="704" y="241" class="s" text-anchor="start">pooled by attention over all tokens</text>
+<text x="704" y="223" class="t" text-anchor="start">Critic</text>
+<text x="704" y="241" class="s" text-anchor="start">the expected reward; used in training only</text>
 <rect x="690" y="268" width="286" height="56" rx="8" class="box"/>
 <text x="704" y="291" class="t" text-anchor="start">Belief</text>
 <text x="704" y="309" class="s" text-anchor="start">which seat holds which ticket</text>
@@ -130,17 +130,13 @@ text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Ar
 <text x="704" y="359" class="t" text-anchor="start">Auxiliary forecasts</text>
 <text x="704" y="377" class="s" text-anchor="start">who ends with each route, ticket outcomes,</text>
 <text x="704" y="392" class="s" text-anchor="start">hands, trains still needed, longest trail</text>
-<rect x="690" y="420" width="286" height="56" rx="8" class="box"/>
-<text x="704" y="443" class="t" text-anchor="start">Critic</text>
-<text x="704" y="461" class="s" text-anchor="start">used in training</text>
 <line x1="648" y1="243" x2="669" y2="243" class="wire"/>
-<line x1="669" y1="120" x2="669" y2="448" class="wire"/>
+<line x1="669" y1="120" x2="669" y2="372" class="wire"/>
 <line x1="669" y1="120" x2="686" y2="120" class="wire" marker-end="url(#head)"/>
 <line x1="669" y1="228" x2="686" y2="228" class="wire" marker-end="url(#head)"/>
 <line x1="669" y1="296" x2="686" y2="296" class="wire" marker-end="url(#head)"/>
 <line x1="669" y1="372" x2="686" y2="372" class="wire" marker-end="url(#head)"/>
-<line x1="669" y1="448" x2="686" y2="448" class="wire" marker-end="url(#head)"/>
-<text x="24" y="500" class="note" text-anchor="start">48,883,898 parameters.</text>
+<text x="24" y="500" class="note" text-anchor="start">42,574,000 trained parameters.</text>
 <text x="24" y="520" class="note" text-anchor="start">The policy answers in one forward pass.</text>
 <text x="24" y="540" class="s" text-anchor="start">Seats are relative to the observer;</text>
 <text x="24" y="555" class="s" text-anchor="start">hidden cards and tickets are never an input.</text>

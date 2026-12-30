@@ -84,8 +84,6 @@ tokens it is about.
 | Output | Shape | Meaning |
 |---|---|---|
 | `logits` | 422 | the policy. A claim reads its route's token, the colour paid and the table token; a face-up draw reads its slot's token; the deck and ticket draws read the table token; a keep mask sums the scores of the tickets it keeps. Illegal moves are masked |
-| `value` | 5 | expected utility per seat: +1 first place, -1 last |
-| `score` | 5 | expected final score per seat, in hundreds of points |
 | `belief` | 5 x 30 | per seat and ticket, the logit that the seat holds the ticket |
 | `owner` | 100 x 6 | who holds each route at the end of the game: nobody or a seat |
 | `ticket` | 30 x 3 | each ticket's outcome for the observer: not held, completed, failed |
@@ -93,13 +91,17 @@ tokens it is about.
 | `path` | 5 x 30 x 2 | per seat and ticket: the trains still needed to join the ticket's cities, and whether it can still be done |
 | `trail` | 5 x 2 | per seat: whether it ends with the longest trail, and the trail's length |
 | `adv` | 1 | the critic: the expected reward of the game for the seat to act, in hundreds of points |
+| `value`, `score` | 5 each | never trained: a utility and a final score per seat that no loss teaches and nothing reads |
 
-The value and score heads pool every token by attention before reading (`OutcomeHead`). The outcome
-of a game is spread over the board, and the table token alone does not carry it.
+The critic pools every token by attention before reading (`OutcomeHead`). The outcome of a game is
+spread over the board, and the table token alone does not carry it.
 
-The large network has 48,883,898 parameters and the small one 7,579,254. Earlier networks of the
-training differ only in their heads, and `NetConfig` builds them too. For the small network: value
-and score read from the table token alone (5,342,325 parameters), then pooled over all tokens
+The large network has 42,574,000 trained parameters and the small one 5,997,164. The two heads of
+`value` and `score` come on top: they are in the files, with the random weights they were built
+with, and play no part in training or in the choice of a move. With them the files hold 48,883,898
+and 7,579,254 parameters, which is what `n_params` counts. Earlier networks of the training differ
+only in their heads, and `NetConfig` builds them too. For the small network, everything counted: the
+two untrained heads on the table token alone (5,342,325 parameters), then pooled over all tokens
 (6,790,261), then with the critic (7,579,254).
 
 The large network's file holds its weights in half precision, and it computes as below whatever the

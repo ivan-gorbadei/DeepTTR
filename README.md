@@ -105,7 +105,7 @@ small one comes with the package too.
 | Width | 256 | 512 |
 | Attention heads | 4 | 8 |
 | MLP | 1,024 | 2,048 |
-| Parameters | 7,579,254 | 48,883,898 |
+| Trained parameters | 5,997,164 | 42,574,000 |
 | Games of training | 12.8 million | 12.1 million |
 | Elo after phase 9 | +1182 | **+1226** |
 
@@ -124,7 +124,7 @@ choice from the tokens of the tickets.
 | Features per token | 36 a route, 8 a city, 5 a ticket, 40 a seat, 58 the table |
 | The board in the attention | 16 relations between tokens, one learned bias per head and relation |
 | Policy | 422 moves: 408 route claims, 5 face-up draws, the deck draw, the ticket draw, 7 ways to keep tickets |
-| Other outputs | value and final score of every seat, a belief over who holds which ticket, five auxiliary forecasts, a critic |
+| Other outputs | a belief over who holds which ticket, five auxiliary forecasts, a critic |
 | A move | the first choice of the policy, one forward pass; on a GPU the play server adds the look-ahead |
 | Hidden information | none in the input: the observation is what the seat sees, and a test checks that nothing else leaks into it |
 

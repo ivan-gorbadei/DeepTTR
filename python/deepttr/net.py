@@ -14,9 +14,10 @@ summary alone:
   the global token; a face-up draw from its slot's token; the blind draw and the ticket draw from
   the global token; a keep mask as the sum of its tickets' keep scores plus a term for how many
   are kept. Illegal actions are masked out.
-- `value`: the expected utility per seat, +1 first place .. -1 last; `score`: the final score per
-  seat / 100. With `outcome_heads="tokens"` they pool every token by attention (`OutcomeHead`),
-  with `"global"` they read the global token.
+- `value`, a utility per seat, and `score`, a final score per seat / 100: never trained. No loss
+  teaches them and nothing reads them; they stay so that the published files load. With
+  `outcome_heads="tokens"` they pool every token by attention (`OutcomeHead`), with `"global"`
+  they read the global token.
 - `belief`: per seat and ticket, the logit that the seat holds the ticket.
 - Auxiliary forecasts that shape the trunk in training: `owner`, who holds each route at the end
   (nobody or a seat); `ticket`, each ticket's outcome for the observer (not held, completed,

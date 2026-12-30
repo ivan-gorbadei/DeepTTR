@@ -3,11 +3,11 @@
 Two networks were trained, a small one and a large one, each from random weights by the same nine
 phases. The large one then trained on in a tenth, which brought no gain on the rating scale
 ([below](#10-looking-from-the-first-route-on)). The small network has 6 layers of width 256, 4
-attention heads and 7,579,254 parameters; the large one, the published network, has 12 layers of
-width 512, 8 heads and 48,883,898. Each phase teaches one skill, starts from the network the phase
-before it ended with, and ends by a rule on a measure of that skill or on the games played. The
-recipes of the phases are in `python/deepttr/recipes`, one file a phase, and one command runs the
-nine in order:
+attention heads and 5,997,164 trained parameters; the large one, the published network, has 12
+layers of width 512, 8 heads and 42,574,000. Each phase teaches one skill, starts from the network
+the phase before it ended with, and ends by a rule on a measure of that skill or on the games
+played. The recipes of the phases are in `python/deepttr/recipes`, one file a phase, and one command
+runs the nine in order:
 
 ```sh
 python -m deepttr.curriculum runs/small
